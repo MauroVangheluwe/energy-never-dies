@@ -8,7 +8,7 @@ pillars:
 status: In Progress
 origin: manual
 start: 2026-11-27
-end: 2026-12-03
 priority: High
 location: At home
+notes: Alle technische tests die ik wil uitzoeken met webcam en plasmabol.
 ---
