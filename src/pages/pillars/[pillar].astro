@@ -7,8 +7,7 @@ import MeetingRow from '../../components/MeetingRow.astro';
 import EventRow from '../../components/EventRow.astro';
 import FilterBar from '../../components/FilterBar.astro';
 import { pillars, type PillarId } from '../../config/taxonomy';
-import { getPosts, getMeetings, getAgenda, getAiEntries, getLabTests, postNumbers, themeOptions } from '../../lib/content';
-import { href } from '../../lib/url';
+import { getPosts, getMeetings, getAgenda, postNumbers, themeOptions } from '../../lib/content';
 
 export function getStaticPaths() {
   return pillars.map((p) => ({ params: { pillar: p.id }, props: { pillar: p } }));
@@ -20,8 +19,6 @@ const numbers = postNumbers(all);
 const posts = all.filter((p) => p.data.pillars.includes(id));
 const meetings = (await getMeetings()).filter((m) => m.data.pillars.includes(id));
 const agenda = (await getAgenda()).filter((a) => a.data.pillars.includes(id));
-const ai = (await getAiEntries()).filter((a) => a.data.pillars.includes(id));
-const lab = id === 'development' ? await getLabTests() : [];
 const tests = posts.filter((p) => p.data.test);
 const groups = [
   { name: 'theme', label: 'Theme', options: themeOptions(posts).map((t) => ({ value: t.replace(/\s+/g, '_'), label: t, count: posts.filter((x) => x.data.themes.includes(t)).length })) },
@@ -38,7 +35,6 @@ const groups = [
       <li><strong>{tests.length}</strong> documented technical tests</li>
       <li><strong>{meetings.length}</strong> feedback sessions</li>
       <li><strong>{agenda.length}</strong> agenda items</li>
-      {lab.length > 0 && <li><a href={href('lab/')}><strong>{lab.length}</strong> lab tests</a></li>}
     </ul>
 
     <section class="section" aria-labelledby="posts-title">
@@ -62,12 +58,6 @@ const groups = [
       {agenda.length > 0 ? <ol class="list">{agenda.map((a) => <EventRow item={a} />)}</ol> : <p class="empty">No agenda items with this pillar.</p>}
     </section>
 
-    {ai.length > 0 && (
-      <section class="section" aria-labelledby="ai-title">
-        <SectionTitle title="AI usage" id="ai-title" meta={`${ai.length} entries`} />
-        <ul class="ai-list">{ai.map((a) => <li><a href={href(`ai/#${a.id}`)}>{a.data.title}</a> <span class="mono muted small">{a.data.tools.join(', ')}</span></li>)}</ul>
-      </section>
-    )}
   </div>
 </BaseLayout>
 <style>

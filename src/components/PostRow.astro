@@ -6,6 +6,7 @@
 import type { Post } from '../lib/content';
 import { formatRange, monthKey } from '../lib/dates';
 import { href } from '../lib/url';
+import { Image } from 'astro:assets';
 import PillarTag from './PillarTag.astro';
 import Tag from './Tag.astro';
 import StatusTag from './StatusTag.astro';
@@ -39,6 +40,9 @@ const search = [d.title, d.summary, ...d.themes, ...d.pillars, d.milestone ?? ''
       </span>
     </span>
     {!compact && <span class="post-row__summary">{d.summary}</span>}
+    <span class="post-row__thumb" aria-hidden="true">
+      {d.cover && <Image src={d.cover.src} alt="" widths={[240, 480]} sizes="200px" />}
+    </span>
     <span class="post-row__arrow" aria-hidden="true">→</span>
   </a>
 </li>
@@ -47,14 +51,18 @@ const search = [d.title, d.summary, ...d.themes, ...d.pillars, d.milestone ?? ''
   .post-row { list-style: none; border-bottom: 1px solid var(--ink); }
   .post-row__link {
     display: grid;
-    grid-template-columns: 110px minmax(0, 1.15fr) minmax(0, 1fr) 40px;
+    grid-template-columns: 110px minmax(0, 1.15fr) minmax(0, 1fr) 160px 40px;
     gap: var(--gap);
     align-items: center;
     padding: 26px 0;
     text-decoration: none;
     transition: padding var(--fast) ease;
   }
-  .post-row--compact .post-row__link { grid-template-columns: 90px minmax(0, 1fr) 40px; padding: 20px 0; }
+  .post-row--compact .post-row__link { grid-template-columns: 90px minmax(0, 1fr) 120px 40px; padding: 20px 0; }
+  .post-row__thumb { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+  .post-row__thumb:empty { visibility: hidden; }
+  .post-row__thumb :global(img) { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--ink); filter: grayscale(1); transition: filter var(--fast) ease; }
+  .post-row__link:hover .post-row__thumb :global(img) { filter: none; }
   .post-row__link:hover { padding-left: 16px; color: inherit; }
   .post-row__link:hover .post-row__number,
   .post-row__link:hover .post-row__arrow { color: var(--accent); }
@@ -76,6 +84,8 @@ const search = [d.title, d.summary, ...d.themes, ...d.pillars, d.milestone ?? ''
   @media (max-width: 900px) {
     .post-row__link { grid-template-columns: 64px minmax(0, 1fr) 28px; }
     .post-row--compact .post-row__link { grid-template-columns: 64px minmax(0, 1fr) 28px; }
+    .post-row__thumb { grid-column: 2 / 3; grid-row: 3; max-width: 240px; }
+    .post-row__thumb:empty { display: none; }
     .post-row__summary { grid-column: 2 / 3; grid-row: 2; }
     .post-row__arrow { font-size: 24px; }
   }

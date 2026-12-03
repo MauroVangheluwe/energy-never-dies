@@ -28,13 +28,11 @@ export const nav = [
   { href: 'pillars/', label: 'Pillars' },
   { href: 'meetings/', label: 'Meetings' },
   { href: 'planning/', label: 'Planning' },
-  { href: 'time/', label: 'Time' },
-  { href: 'lab/', label: 'Lab' },
-  { href: 'ai/', label: 'AI' },
+  { href: 'lab/', label: 'Test lab' },
   { href: 'about/', label: 'About' },
 ];
 
-/** People involved, as listed on the Notion start page. */
+/** People involved, involved in the project. */
 export const people = [
   { name: 'Mauro Vangheluwe', role: 'Student — responsible for UX research, visual design and development' },
   { name: 'Transfo Zwevegem', role: 'Project partner' },

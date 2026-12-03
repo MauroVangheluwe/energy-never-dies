@@ -15,8 +15,8 @@ Built with [Astro](https://astro.build), Markdown content collections, plain CSS
 2. [How the project is structured](#how-the-project-is-structured)
 3. [Adding content](#adding-content)
    - [A blog post](#a-blog-post) · [A technical test](#a-technical-test) · [A meeting](#a-meeting-or-feedback-session) · [Working hours](#working-hours) · [Planning items](#planning-items) · [AI usage](#ai-usage) · [Images and videos](#images-and-videos) · [Documents](#documents) · [Tags and categories](#tags-themes-and-categories)
-4. [Importing Notion content](#importing-notion-content)
-5. [Updating the technical lab](#updating-the-technical-lab)
+4. [Editing in the browser (/admin)](#editing-in-the-browser-admin)
+5. [Importing Notion content](#importing-notion-content) · [Updating the technical lab](#updating-the-technical-lab)
 6. [Previewing](#previewing)
 7. [Publishing](#publishing)
 8. [How GitHub Actions works](#how-github-actions-works)
@@ -226,6 +226,31 @@ Check documents for personal data (names, phone numbers, addresses) before you p
 Filters are never hardcoded in pages: they are derived from the content.
 
 ---
+
+## Editing in the browser (/admin)
+
+You can add, change and delete journal posts, meetings and agenda items without touching the code:
+
+1. Open **https://maurovangheluwe.github.io/energy-never-dies/admin/**.
+2. Click **Sign In Using Access Token** and paste a GitHub token (see below). The browser remembers it.
+3. Edit, upload images, and click **Save**. Every save is a commit on `main`; GitHub Actions rebuilds the site and it is live after 1–2 minutes.
+
+Visitors and teachers only see the public site. `/admin` shows a sign-in screen, and only a token with write access to this repository can save anything. The page has `noindex`, so search engines skip it.
+
+**Token (one time):** GitHub → Settings → Developer settings → Personal access tokens → *Fine-grained tokens* → *Generate new token*. Repository access: *Only select repositories* → `energy-never-dies`. Permissions: *Contents: Read and write*. Choose an expiry date after the jury (e.g. 31 January 2027). Never share or commit this token.
+
+- **Draft** posts are saved in the repository but not built, so they never appear on the site.
+- Uploaded images go to `src/assets/media/uploads/` and are optimised at build time. Always fill in the image description (alt text).
+- Agenda times are entered in Belgian time.
+- Empty fields are left out of the file, so they never break the build. If a save breaks the build anyway, the previous version stays online; check the *Actions* tab on GitHub for the error.
+- The editor is [Sveltia CMS](https://github.com/sveltia/sveltia-cms). Its configuration is in `public/admin/config.yml`.
+
+### Hidden pages (easy to restore)
+
+The briefing asks for **time tracking** (“an overview of how many hours you spent per day”) and **AI guidance** (“be critical and transparent”). Both pages are hidden for now, not deleted:
+
+- `src/pages/_time.astro` and `src/pages/_ai.astro` (Astro skips files that start with `_`). Rename them back to `time.astro` / `ai.astro` and add them to `nav` in `src/config/site.ts`.
+- The previous version of the technical lab page is in `src/pages/_lab-archive.astro`; its data (`src/content/lab/tests.json`) is in the git history (commit 0fcdc6d).
 
 ## Importing Notion content
 

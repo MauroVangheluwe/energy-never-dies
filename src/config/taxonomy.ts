@@ -14,7 +14,7 @@ export const pillars = [
     number: '01',
     description:
       'UX research: target audience, the visitor experience, the location, the client brief and the emotional impact of the installation.',
-    /** Other names for this pillar used in Notion (Project Agenda uses "UX Research"). */
+    /** Other names for this pillar (the original agenda uses "UX Research"). */
     aliases: ['Experience Design', 'UX Research', 'UX', 'Experience'],
     color: '#d9480f',
   },
@@ -47,14 +47,14 @@ export function pillarById(id: string) {
   return pillars.find((p) => p.id === id);
 }
 
-/** Map a Notion pillar name ("UX Research", "Design", ...) to a pillar id. */
+/** Map an imported pillar name ("UX Research", "Design", ...) to a pillar id. */
 export function pillarFromName(name: string | undefined | null): PillarId | undefined {
   if (!name) return undefined;
   const n = name.trim().toLowerCase();
   return pillars.find((p) => p.aliases.some((a) => a.toLowerCase() === n))?.id;
 }
 
-/** Themes from the Notion Process Journal, in display order. Unknown themes are still shown. */
+/** Journal themes, in display order. Unknown themes are still shown. */
 export const themes = [
   'Research',
   'Concept',
@@ -72,13 +72,13 @@ export const themes = [
 export const postStatuses = ['Draft', 'In Progress', 'Published'] as const;
 export type PostStatus = (typeof postStatuses)[number];
 
-/** Meeting types used in Notion (Meetings & Feedback). */
+/** Meeting types. */
 export const meetingTypes = ['Client', 'Coach', 'Expert', 'Location visit', 'Feedback', 'Other'];
 
-/** Statuses used in Notion for meetings and agenda items. */
+/** Statuses for meetings and agenda items. */
 export const workStatuses = ['Backlog', 'Not started', 'In Progress', 'Done'];
 
-/** Agenda types used in Notion (Project Agenda). */
+/** Agenda types. */
 export const eventTypes = ['Deadline', 'Meeting', 'Expert Desk', 'Site Visit', 'Work Session', 'Other'];
 
 /** AI usage purposes (used on the AI page and in the `ai` collection). */

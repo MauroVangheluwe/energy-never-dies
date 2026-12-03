@@ -4,7 +4,6 @@ import type { AgendaItem } from '../lib/content';
 import { formatDate, formatTime, isoDay, monthKey } from '../lib/dates';
 import PillarTag from './PillarTag.astro';
 import Tag from './Tag.astro';
-import StatusTag from './StatusTag.astro';
 
 interface Props { item: AgendaItem; compact?: boolean }
 const { item, compact = false } = Astro.props;
@@ -33,18 +32,17 @@ const mon = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: d.allDa
     <p class="event__time">{formatDate(d.start, { weekday: 'long', year: undefined }, d.allDay)} · {time}</p>
     <h3 class="event__title">{d.title}</h3>
     {!compact && d.notes && <p class="event__notes">{d.notes}</p>}
-    {!compact && item.body?.trim() && (
+    {!compact && (item.body?.trim() || d.priority || d.status) && (
       <details class="event__details">
         <summary class="mono small">Details</summary>
-        <div class="event__body prose small" set:html={item.rendered?.html} />
+        {(d.status || d.priority) && <p class="mono small event__extra">{d.status && <>Status: {d.status}</>}{d.status && d.priority && ' · '}{d.priority && <>Priority: {d.priority}</>}</p>}
+        {item.body?.trim() && <div class="event__body prose small" set:html={item.rendered?.html} />}
       </details>
     )}
     <div class="event__tags">
       <Tag>{d.type}</Tag>
       {d.pillars.map((p) => <PillarTag id={p} />)}
       {d.pillarLabel && d.pillars.length === 0 && <Tag tone="muted">{d.pillarLabel}</Tag>}
-      {d.priority && <Tag tone="muted">Priority: {d.priority}</Tag>}
-      {!compact && d.status && <span class="event__status"><StatusTag status={d.status} /></span>}
       {d.location && <Tag tone="muted">{d.location}</Tag>}
     </div>
   </div>
@@ -67,6 +65,7 @@ const mon = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: d.allDa
   .event__notes { margin: 6px 0 0; color: var(--muted); font-size: var(--text-md); }
   .event__details { margin-top: 8px; }
   .event__details summary { cursor: pointer; color: var(--muted); }
+  .event__extra { margin: 8px 0 0; color: var(--muted); }
   .event__body { margin-top: 10px; max-width: 70ch; }
   .event__body :global(h3) { font-size: var(--text-md); }
   .event__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }

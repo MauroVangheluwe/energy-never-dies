@@ -8,7 +8,7 @@ themes:
   - Testing
   - Prototyping
   - AI Usage
-status: In Progress
+status: Draft
 summary: 47 technical tests in one local lab, to prepare the test moment of 4 December. Everything works in simulation; nothing has been tested on real hardware yet.
 lang: en
 origin: ai-draft

@@ -9,12 +9,10 @@ import { href } from '../lib/url';
 /** How each requirement of the school briefing is covered on this website. */
 const requirements = [
   { req: 'Documentation (textual and visual) of research for each pillar: UX research, design and development', where: [['Pillars', 'pillars/'], ['Journal', 'journal/']] },
-  { req: 'Process of the result', where: [['Journal', 'journal/'], ['Technical lab', 'lab/']] },
+  { req: 'Process of the result', where: [['Journal', 'journal/'], ['Test lab', 'lab/']] },
   { req: 'Reports of feedback with the customer and/or expert talks', where: [['Meetings & feedback', 'meetings/']] },
   { req: 'Team roles: who does what?', where: [['Roles, below', '#roles']] },
-  { req: 'Time tracking: hours spent per day', where: [['Time tracking', 'time/']] },
   { req: 'Detailed planning', where: [['Planning', 'planning/']] },
-  { req: 'Guidance from AI, critical and transparent', where: [['AI usage', 'ai/']] },
   { req: 'Make it easy to filter on UX, Dev, Design (and other) topics', where: [['Journal filters', 'journal/'], ['Pillars', 'pillars/']] },
 ];
 ---
@@ -47,7 +45,7 @@ const requirements = [
       <div class="prose">
         <p>The concept grew out of the location visit and the soundscape. After the visit, my first idea was to <strong>let the old factory come back to life</strong>, as if the machines start working again, with sound, light and projection reacting to the soundscape.</p>
         <p>Listening to <em>Breath</em> many times showed that its energy is not just volume: it alternates between rest, build-up and release. In my notes I described it as “energy that constantly changes form, but never completely disappears” (<a href={href('journal/listening-to-breath/')}>Listening to Breath</a>).</p>
-        <p>The current technical research looks at a plasma ball that visitors can touch as a second source of energy next to the soundscape, and at projection on two projectors (<a href={href('journal/technical-rd-lab/')}>Technical R&amp;D lab</a>). These choices are still being tested.</p>
+        <p>The current technical research looks at a plasma ball that visitors can touch as a second source of energy next to the soundscape, and at projection on two projectors. These choices are still being tested in the <a href={href('lab/')}>test lab</a>.</p>
       </div>
     </section>
 

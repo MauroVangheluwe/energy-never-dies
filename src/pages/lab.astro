@@ -1,125 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import SectionTitle from '../components/SectionTitle.astro';
-import FilterBar from '../components/FilterBar.astro';
-import Tag from '../components/Tag.astro';
-import { getLabTests, getPosts } from '../lib/content';
-import { href } from '../lib/url';
-
-const tests = (await getLabTests()).sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id, 'en', { numeric: true }));
-const posts = await getPosts();
-const postFor = (id: string) => posts.find((p) => p.data.test?.id === id);
-const levels = ['Concept described', 'Code written', 'Execution verified', 'Tested with simulation', 'Tested on real hardware', 'Tested in the installation'];
-const slug = (s: string) => s.replace(/[^a-z0-9]+/gi, '_');
-const categories = [...new Set(tests.map((t) => t.category))];
-const groups = [
-  { name: 'category', label: 'Category', options: categories.map((c) => ({ value: slug(c), label: c, count: tests.filter((t) => t.category === c).length })) },
-  { name: 'level', label: 'Evidence level', options: [1, 2, 3, 4, 5, 6].map((l) => ({ value: String(l), label: `${l} · ${levels[l - 1]}`, count: tests.filter((t) => t.evidence === l).length })).filter((o) => o.count > 0) },
-  { name: 'priority', label: 'Priority', options: [1, 2, 3].map((p) => ({ value: String(p), label: `Priority ${p}`, count: tests.filter((t) => t.priority === p).length })) },
-];
-const byLevel = levels.map((label, i) => ({ label, level: i + 1, n: tests.filter((t) => t.evidence === i + 1).length }));
 ---
-<BaseLayout title="Technical lab" description="47 technical tests for the installation (plasma ball detection, interaction, audio analysis, TouchDesigner, projection), with honest evidence levels.">
+<BaseLayout title="Test lab" description="Technical tests for the Energy Never Dies installation.">
   <div class="container page">
-    <PageHeader accent="Development" label={`${tests.length} technical tests`} title={'Technical\nR&D lab'}>
-      <p>A local lab with tests for the plasma ball, the soundscape Breath and the projection, built with AI assistance to prepare the test moment of 4 December. Every test has an evidence level. <strong>None is above level 4: nothing has been tested on real hardware yet.</strong></p>
+    <PageHeader accent="Development" label="Technical tests" title={'Test\nlab'}>
+      <p>Technical tests for the installation: interaction, sound, light and projection.</p>
     </PageHeader>
-
-    <aside class="notice notice--accent" data-reveal>
-      Built by Claude (AI) in a night session from 1 to 2 December 2026, on my request. Results are simulations or measurements in a cloud environment. Read <a href={href('journal/technical-rd-lab/')}>the lab post</a> and the <a href={href('ai/#technical-rd-lab')}>AI log</a> for the limitations. The original lab notes are in Dutch.
-    </aside>
-
-    <section class="section" aria-labelledby="levels-title">
-      <SectionTitle title="Evidence levels" id="levels-title" />
-      <ol class="levels">
-        {byLevel.map((l) => (
-          <li class:list={{ zero: l.n === 0 }} data-reveal>
-            <span class="levels__n">{l.level}</span>
-            <span class="levels__label">{l.label}</span>
-            <span class="levels__bar"><span style={`--w:${l.n / tests.length}`} data-bar="x"></span></span>
-            <span class="mono small">{l.n} {l.n === 1 ? 'test' : 'tests'}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="section" aria-labelledby="tests-title">
-      <SectionTitle title="All tests" id="tests-title" meta="Sorted by priority" />
-      <FilterBar target="lab-list" groups={groups} total={tests.length} noun="tests" searchLabel="Search tests" />
-      <ol id="lab-list" class="grid">
-        {tests.map((t) => {
-          const post = postFor(t.id);
-          return (
-            <li
-              class="test"
-              data-filter-item
-              data-category={slug(t.category)}
-              data-level={String(t.evidence)}
-              data-priority={String(t.priority)}
-              data-search={[t.id, t.name, t.nameNl, t.category, t.status].join(' ').toLowerCase()}
-              data-reveal
-            >
-              {t.preview ? <img src={href(t.preview)} alt={`Screenshot of test ${t.id} in the lab dashboard`} loading="lazy" width="720" height="405" class="test__img" /> : <div class="test__img test__img--none mono small">No preview</div>}
-              <div class="test__body">
-                <p class="test__meta mono small"><span class="test__id">{t.id}</span> · {t.category} · P{t.priority}</p>
-                <h3 class="test__title">{t.name}</h3>
-                <div class="test__level mono small" title={levels[t.evidence - 1]}>
-                  <span class="meter" aria-hidden="true">{levels.map((_, i) => <span class:list={{ on: i < t.evidence }} />)}</span>
-                  Level {t.evidence} — {levels[t.evidence - 1]}
-                </div>
-                <div class="test__tags">
-                  <Tag tone="muted">{t.status}</Tag>
-                  {t.needsPhysical && <Tag tone="dashed">Needs a physical test</Tag>}
-                </div>
-                {post && <a class="test__post mono small" href={href(`journal/${post.id}/`)}>Read the full test →</a>}
-                {t.question && (
-                  <details class="test__details">
-                    <summary class="mono small">Lab notes (Dutch)</summary>
-                    <p lang="nl"><strong>Vraag:</strong> {t.question}</p>
-                    {t.tested && <p lang="nl"><strong>Al getest:</strong> {t.tested}</p>}
-                  </details>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <p class="empty" data-filter-empty="lab-list" hidden>No tests match these filters.</p>
-    </section>
+    <p class="empty-state mono" data-reveal>The tests will be added here soon.</p>
   </div>
 </BaseLayout>
 
 <style>
-  .levels { list-style: none; padding: 0; margin: 0; }
-  .levels li { display: grid; grid-template-columns: 50px 260px 1fr 80px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .levels li.zero { color: var(--muted); }
-  .levels__n { font-stretch: 125%; font-weight: 900; font-size: 28px; line-height: 1; }
-  .levels__label { font-weight: 700; text-transform: uppercase; font-size: var(--text-sm); }
-  .levels__bar { height: 12px; background: var(--surface-2); }
-  .levels__bar span { display: block; height: 100%; width: calc(var(--w) * 100%); background: var(--accent); }
-  .levels li > span:last-child { text-align: right; }
-
-  .grid { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-    grid-auto-columns: minmax(0, 1fr); gap: var(--gap); }
-  .test { min-width: 0; border: 1px solid var(--ink); display: flex; flex-direction: column; transition: transform var(--fast) ease; }
-  .test:hover { transform: translateY(-3px); }
-  .test__img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--ink); background: #0b0b0b; }
-  .test__img--none { display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
-  .test__body { padding: 16px 18px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .test__tags :global(.tag) { white-space: normal; }
-  .test__meta { margin: 0; color: var(--muted); }
-  .test__id { color: var(--accent-text); font-weight: 600; }
-  .test__title { overflow-wrap: anywhere; hyphens: auto; font-stretch: 112%; font-weight: 800; font-size: 20px; line-height: 1.1; text-transform: uppercase; }
-  .test__level { display: flex; align-items: center; gap: 8px; }
-  .meter { display: inline-flex; gap: 2px; }
-  .meter span { width: 10px; height: 10px; border: 1px solid var(--ink); }
-  .meter span.on { background: var(--accent); border-color: var(--accent); }
-  .test__tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .test__details summary { cursor: pointer; color: var(--muted); }
-  .test__details p { font-size: var(--text-sm); margin: 8px 0 0; }
-  @media (max-width: 720px) {
-    .levels li { grid-template-columns: 36px 1fr 60px; }
-    .levels__bar { grid-column: 1 / -1; grid-row: 2; }
-  }
+  .empty-state { border-top: 1px solid var(--ink); padding: 32px 0; color: var(--muted); }
 </style>

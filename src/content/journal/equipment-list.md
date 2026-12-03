@@ -12,6 +12,9 @@ summary: The equipment I need for the installation, as a visual list for Simon a
 lang: en
 origin: project-files
 reviewNote: "Added from the equipment slides in the project files. In the client meeting of 20 November I noted that I had to send my equipment list to Simon and Dieter. The date is the day the slides were added to the project files: please confirm."
+cover:
+  src: ../../assets/media/equipment-list/short-throw-projectors.jpg
+  alt: Slide "2X Short-Throw Beamer Optoma ZH406ST" with a product photo and technical specifications.
 gallery:
   - src: ../../assets/media/equipment-list/short-throw-projectors.jpg
     alt: Slide "2X Short-Throw Beamer Optoma ZH406ST" with a product photo, technical specifications and two stands with a platform.

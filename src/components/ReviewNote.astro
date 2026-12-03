@@ -5,7 +5,7 @@ const { origin, note, lang } = Astro.props;
 ---
 {(note || lang === 'nl') && (
   <aside class="notice notice--accent review-note" role="note">
-    {origin && <strong>{originLabels[origin] ?? origin}.</strong>} {note}
+    {origin && origin !== 'notion' && origin !== 'manual' && <strong>{originLabels[origin] ?? origin}.</strong>} {note}
     {lang === 'nl' && <p class="review-note__lang">These notes are in Dutch, as written at the time.</p>}
   </aside>
 )}

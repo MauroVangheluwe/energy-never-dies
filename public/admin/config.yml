@@ -1,0 +1,253 @@
+# Browser editor for the process blog (Sveltia CMS).
+# Open <site>/admin/, sign in with GitHub, edit, save. Every save is a commit on `main`,
+# which rebuilds and redeploys the public site automatically (about 1–2 minutes).
+# Only people with write access to the repository can sign in and save.
+
+backend:
+  name: github
+  repo: MauroVangheluwe/energy-never-dies
+  branch: main
+  commit_messages:
+    create: 'Add {{collection}} “{{slug}}” (editor)'
+    update: 'Update {{collection}} “{{slug}}” (editor)'
+    delete: 'Delete {{collection}} “{{slug}}” (editor)'
+    uploadMedia: 'Upload “{{path}}” (editor)'
+    deleteMedia: 'Delete “{{path}}” (editor)'
+
+site_url: https://maurovangheluwe.github.io/energy-never-dies/
+display_url: https://maurovangheluwe.github.io/energy-never-dies/
+
+# Images are uploaded per collection (see media_folder / public_folder below).
+media_folder: /src/assets/media/uploads
+public_folder: /src/assets/media/uploads
+
+# Empty optional fields are left out of the file instead of being written as null.
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ───────────────────────────── Journal ─────────────────────────────
+  - name: journal
+    label: Journal posts
+    label_singular: Journal post
+    folder: /src/content/journal
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    media_folder: /src/assets/media/uploads
+    public_folder: ../../assets/media/uploads
+    summary: '{{date | date("YYYY-MM-DD")}} · {{title}} · {{status}}'
+    sortable_fields: { fields: [date, title, status], default: { field: date, direction: descending } }
+    view_filters:
+      - { label: Published, field: status, pattern: Published }
+      - { label: In progress, field: status, pattern: In Progress }
+      - { label: Drafts (not on the site), field: status, pattern: Draft }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date }
+      - { name: endDate, label: End date (optional), widget: datetime, type: date, required: false }
+      - name: status
+        label: Status
+        widget: select
+        options: [Draft, In Progress, Published]
+        default: Draft
+        hint: Draft = not visible on the public site.
+      - { name: pillars, label: Pillars, widget: select, multiple: true, min: 1, options: [{ label: Experience Design, value: experience-design }, { label: Visual Design, value: visual-design }, { label: Development, value: development }] }
+      - name: themes
+        label: Themes
+        widget: select
+        multiple: true
+        required: false
+        options: [Research, Concept, Prototyping, Testing, Client Feedback, Sound Design, AI Usage, Reflection, Planning, Visit]
+      - { name: summary, label: Summary, widget: text, hint: 'One or two sentences, shown in lists.' }
+      - { name: milestone, label: Milestone (optional), widget: string, required: false }
+      - name: cover
+        label: Cover photo
+        widget: object
+        required: false
+        collapsed: false
+        hint: Shown at the top of the post and as a thumbnail in lists.
+        fields:
+          - { name: src, label: Image, widget: image, required: false }
+          - { name: alt, label: Description of the image (alt text), widget: string, required: false }
+      - name: gallery
+        label: Gallery
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.caption}}'
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Description (alt text), widget: string }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - { name: body, label: Text, widget: markdown }
+      - name: videos
+        label: Videos
+        widget: list
+        required: false
+        collapsed: true
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: url, label: URL, widget: string }
+      - name: evidence
+        label: Evidence links (Figma, prototypes, …)
+        widget: list
+        required: false
+        collapsed: true
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: url, label: URL, widget: string }
+      - name: documents
+        label: Documents
+        widget: list
+        required: false
+        collapsed: true
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: url, label: URL or file, widget: string }
+      - name: sources
+        label: Sources
+        widget: list
+        required: false
+        collapsed: true
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: url, label: URL (optional), widget: string, required: false }
+      - name: related
+        label: Related posts
+        widget: relation
+        collection: journal
+        search_fields: [title]
+        value_field: '{{slug}}'
+        display_fields: [title]
+        multiple: true
+        required: false
+      - name: ai
+        label: AI transparency
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: used, label: AI was used, widget: boolean, default: false }
+          - { name: tools, label: Tools, widget: list, required: false }
+          - { name: note, label: How and why, widget: text, required: false }
+      - name: test
+        label: Technical test (optional)
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: id, label: Test id (e.g. T02), widget: string, required: false }
+          - { name: question, label: Question, widget: string, required: false }
+          - { name: objective, label: Objective, widget: text, required: false }
+          - { name: hypothesis, label: Hypothesis, widget: text, required: false }
+          - { name: equipment, label: Equipment, widget: list, required: false }
+          - { name: setup, label: Setup, widget: text, required: false }
+          - { name: procedure, label: Procedure steps, widget: list, required: false }
+          - name: measurements
+            label: Measurements
+            widget: list
+            required: false
+            fields:
+              - { name: name, label: What, widget: string }
+              - { name: value, label: Value, widget: string }
+              - { name: note, label: Note, widget: string, required: false }
+          - { name: results, label: Results, widget: text, required: false }
+          - { name: conclusion, label: Conclusion, widget: text, required: false }
+          - { name: limitations, label: Limitations, widget: text, required: false }
+          - { name: nextSteps, label: Next steps, widget: text, required: false }
+      - { name: reviewNote, label: Note at the top of the post (optional), widget: text, required: false }
+      - { name: lang, label: Language of the text, widget: select, options: [{ label: English, value: en }, { label: Dutch, value: nl }], default: en }
+      - { name: origin, label: Origin, widget: hidden, default: manual }
+
+  # ───────────────────────────── Meetings ─────────────────────────────
+  - name: meetings
+    label: Meetings & feedback
+    label_singular: Meeting
+    folder: /src/content/meetings
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{slug}}-{{year}}-{{month}}-{{day}}'
+    media_folder: /src/assets/media/uploads
+    public_folder: ../../assets/media/uploads
+    summary: '{{date | date("YYYY-MM-DD")}} · {{title}} · {{type}}'
+    sortable_fields: { fields: [date, title, type], default: { field: date, direction: descending } }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date }
+      - name: type
+        label: Type
+        widget: select
+        options: [Client, Coach, Expert, Location visit, Feedback, Other]
+      - { name: participants, label: Participants, widget: list, required: false, hint: 'One name per item, e.g. Koen' }
+      - { name: status, label: Status, widget: select, options: [Backlog, Not started, In Progress, Done], default: Done, required: false }
+      - { name: pillars, label: Pillars, widget: select, multiple: true, required: false, options: [{ label: Experience Design, value: experience-design }, { label: Visual Design, value: visual-design }, { label: Development, value: development }] }
+      - { name: summary, label: Short summary (optional), widget: text, required: false }
+      - { name: body, label: Notes and feedback, widget: markdown }
+      - name: gallery
+        label: Photos
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.caption}}'
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Description (alt text), widget: string }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - name: related
+        label: Related journal posts
+        widget: relation
+        collection: journal
+        search_fields: [title]
+        value_field: '{{slug}}'
+        display_fields: [title]
+        multiple: true
+        required: false
+      - { name: lang, label: Language of the notes, widget: select, options: [{ label: English, value: en }, { label: Dutch, value: nl }], default: en }
+      - { name: origin, label: Origin, widget: hidden, default: manual }
+
+  # ───────────────────────────── Agenda ─────────────────────────────
+  - name: agenda
+    label: Agenda
+    label_singular: Agenda item
+    folder: /src/content/agenda
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    summary: '{{start | date("YYYY-MM-DD HH:mm")}} · {{title}} · {{type}}'
+    sortable_fields: { fields: [start, title, type], default: { field: start, direction: ascending } }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: start
+        label: Start
+        widget: datetime
+        input_timezone: Europe/Brussels
+        output_utc: false
+      - name: end
+        label: End (optional)
+        widget: datetime
+        input_timezone: Europe/Brussels
+        output_utc: false
+        required: false
+      - { name: allDay, label: All day, widget: boolean, default: false }
+      - name: type
+        label: Type
+        widget: select
+        options: [Deadline, Meeting, Expert Desk, Site Visit, Work Session, Other]
+      - { name: pillars, label: Pillars, widget: select, multiple: true, required: false, options: [{ label: Experience Design, value: experience-design }, { label: Visual Design, value: visual-design }, { label: Development, value: development }] }
+      - { name: status, label: Status, widget: select, options: [Backlog, Not started, In Progress, Done], default: Not started, required: false }
+      - { name: priority, label: Priority, widget: select, options: [Low, Medium, High], required: false }
+      - { name: location, label: Location, widget: string, required: false }
+      - { name: notes, label: Short note (shown in the list), widget: string, required: false }
+      - { name: body, label: Details (optional), widget: markdown, required: false }
+      - { name: origin, label: Origin, widget: hidden, default: manual }

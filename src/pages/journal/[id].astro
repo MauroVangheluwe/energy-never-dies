@@ -8,7 +8,7 @@ import Gallery from '../../components/Gallery.astro';
 import TestBlock from '../../components/TestBlock.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getPosts, postNumbers, relatedPosts, originLabels, type Post } from '../../lib/content';
+import { getPosts, postNumbers, relatedPosts, type Post } from '../../lib/content';
 import { formatRange } from '../../lib/dates';
 import { href } from '../../lib/url';
 
@@ -48,8 +48,7 @@ const isPdf = (u: string) => /\.pdf($|\?)/i.test(u);
           {d.themes.length > 0 && <div><dt>Themes</dt><dd class="tags">{d.themes.map((t) => <a class="theme" href={href(`journal/?theme=${t.replace(/\s+/g, '_')}`)}>{t}</a>)}</dd></div>}
           <div><dt>Status</dt><dd><StatusTag status={d.status} /></dd></div>
           {d.milestone && <div><dt>Milestone</dt><dd>{d.milestone}</dd></div>}
-          <div><dt>Source</dt><dd>{originLabels[d.origin]}</dd></div>
-          {d.ai?.used && <div><dt>AI</dt><dd><a href={href('ai/')}>Used: {d.ai.tools.join(', ')}</a></dd></div>}
+          {d.ai?.used && <div><dt>AI</dt><dd>Used: {d.ai.tools.join(', ')}</dd></div>}
         </dl>
         {toc.length > 2 && (
           <nav class="toc" aria-label="On this page">
@@ -102,7 +101,6 @@ const isPdf = (u: string) => /\.pdf($|\?)/i.test(u);
             {d.ai.used ? (
               <p>AI was used for this post or the work it describes: <strong>{d.ai.tools.join(', ')}</strong>. {d.ai.note}</p>
             ) : <p>No AI was used for this post.</p>}
-            <p class="mono small"><a href={href('ai/')}>How AI was used in this project →</a></p>
           </section>
         )}
       </div>

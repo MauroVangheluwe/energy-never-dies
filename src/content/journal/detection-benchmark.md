@@ -7,7 +7,7 @@ themes:
   - Testing
   - Research
   - AI Usage
-status: In Progress
+status: Draft
 summary: Nine detection methods compared on the same labelled, simulated camera frames. Simulation only; the real comparison follows on recordings of the real ball.
 lang: en
 origin: ai-draft

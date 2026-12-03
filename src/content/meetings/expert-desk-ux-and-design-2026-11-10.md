@@ -55,6 +55,6 @@ I now realise I can already research the experience and think about what visitor
 
 - Define a visual direction based on research.
 - Create a moodboard or styleboard.
-- Notion isn't allowed as the final process blog.
+- The final process blog has to be a website of its own.
 - Build a separate website, possibly with Astro.
 - Make an AI-generated demo or visualisation to help the client understand the concept.

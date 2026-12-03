@@ -18,8 +18,14 @@ const groups = [
 
 // Group the list by month.
 const months = [...new Set(agenda.map((a) => monthKey(a.data.start, a.data.allDay)))].sort();
-const deadlines = agenda.filter((a) => a.data.type === 'Deadline');
-const done = agenda.filter((a) => a.data.status === 'Done');
+// Split at build time; the script below moves items that became past since the last build.
+const endOf = (a: (typeof agenda)[number]) => {
+  const e = a.data.end ?? a.data.start;
+  return a.data.allDay ? e.getTime() + 86400000 : e.getTime();
+};
+const buildTime = Date.now();
+const upcoming = agenda.filter((a) => endOf(a) >= buildTime);
+const past = agenda.filter((a) => endOf(a) < buildTime).reverse();
 
 // Calendar: every month between the first and last item, weeks start on Monday.
 function monthGrid(key: string) {
@@ -42,29 +48,12 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 ---
 <BaseLayout title="Planning" description="Project agenda of Energy Never Dies: deadlines, expert desks, meetings, work sessions and events, as a list and a calendar.">
   <div class="container page">
-    <PageHeader accent="Planning" label={`${agenda.length} items from the Project Agenda`} title={'Project\nagenda'}>
-      <p>Deadlines, expert desks, meetings, work sessions and events, with the dates, types, pillars and statuses from my Notion agenda. Past items are greyed out; upcoming items are marked in blue.</p>
+    <PageHeader accent="Planning" label={`${agenda.length} agenda items`} title={'Project\nagenda'}>
+      <p>Deadlines, expert desks, meetings, work sessions and events. What is coming up comes first; past items are folded away below.</p>
     </PageHeader>
 
-    <div class="overview">
-      <section aria-labelledby="deadlines-title">
-        <SectionTitle title="Upcoming deadlines" id="deadlines-title" />
-        <ul class="mini" data-upcoming-list>
-          {deadlines.map((d) => <EventRow item={d} compact />)}
-        </ul>
-        <p class="empty" data-upcoming-empty hidden>No upcoming deadlines.</p>
-      </section>
-      <section aria-labelledby="done-title">
-        <SectionTitle title="Completed milestones" id="done-title" meta="Status “Done” in Notion" />
-        <ul class="mini">
-          {done.map((d) => <EventRow item={d} compact />)}
-        </ul>
-        <p class="note mono small">Several past items still have the status “Backlog” in Notion. Their status is shown as it is in Notion; nothing is marked as done here unless it was marked done there.</p>
-      </section>
-    </div>
-
     <section class="section" aria-labelledby="agenda-title">
-      <SectionTitle title="Full agenda" id="agenda-title">
+      <SectionTitle title="Agenda" id="agenda-title">
         <div class="view-toggle" role="group" aria-label="View" data-view-toggle>
           <button type="button" class="chip" aria-pressed="true" data-view="list">List</button>
           <button type="button" class="chip" aria-pressed="false" data-view="calendar">Calendar</button>
@@ -73,14 +62,19 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
       <div data-view-panel="list">
         <FilterBar target="agenda-list" groups={groups} total={agenda.length} noun="items" searchLabel="Search the agenda" />
-        <ol id="agenda-list" class="list">
-          {months.map((m) => (
-            <>
-              <li class="month" aria-hidden="true" data-filter-heading><span class="display">{monthLabel(m)}</span></li>
-              {agenda.filter((a) => monthKey(a.data.start, a.data.allDay) === m).map((a) => <EventRow item={a} />)}
-            </>
-          ))}
-        </ol>
+        <div id="agenda-list">
+          <h3 class="sub mono">Coming up</h3>
+          <ol class="list" data-agenda-upcoming>
+            {upcoming.map((a) => <EventRow item={a} />)}
+          </ol>
+          <p class="empty" data-agenda-upcoming-empty hidden={upcoming.length > 0}>Nothing planned anymore.</p>
+          <details class="past" data-agenda-past-wrap>
+            <summary class="mono">Past items (<span data-agenda-past-count>{past.length}</span>)</summary>
+            <ol class="list" data-agenda-past>
+              {past.map((a) => <EventRow item={a} />)}
+            </ol>
+          </details>
+        </div>
         <p class="empty" data-filter-empty="agenda-list" hidden>No items match these filters.</p>
       </div>
 
@@ -124,16 +118,32 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   }
   buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.view!)));
   if (location.hash === '#calendar') show('calendar');
+
+  // Move items that ended since the last build from "Coming up" to "Past" (newest first).
+  const up = document.querySelector<HTMLElement>('[data-agenda-upcoming]');
+  const pastList = document.querySelector<HTMLElement>('[data-agenda-past]');
+  if (up && pastList) {
+    const now = Date.now();
+    const ended = [...up.querySelectorAll<HTMLElement>('[data-when]')].filter((el) => {
+      const until = el.dataset.until ?? el.dataset.when!;
+      const t = new Date(until).getTime() + (/^\d{4}-\d{2}-\d{2}$/.test(until) ? 86400000 : 0);
+      return t < now;
+    });
+    ended.forEach((el) => pastList.prepend(el));
+    const count = document.querySelector('[data-agenda-past-count]');
+    if (count) count.textContent = String(pastList.children.length);
+    const empty = document.querySelector<HTMLElement>('[data-agenda-upcoming-empty]');
+    if (empty) empty.hidden = up.children.length > 0;
+  }
 </script>
 
 <style>
-  .overview { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gap) * 2); }
-  .mini { padding: 0; margin: 0; }
-  .note { margin-top: 14px; color: var(--muted); }
+  .sub { font-size: var(--text-sm); font-weight: 500; color: var(--muted); margin: 24px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+  .past { margin-top: 40px; border-top: 1px solid var(--ink); }
+  .past summary { cursor: pointer; padding: 16px 0; font-size: var(--text-sm); }
+  .past summary:hover { color: var(--accent-text); }
   .view-toggle { display: flex; gap: 6px; }
   .list { padding: 0; margin: 0; }
-  .month { list-style: none; padding: 32px 0 8px; border-bottom: 1px solid var(--ink); }
-  .month .display { font-size: var(--title-sm); }
 
   .calendar { display: grid; gap: 48px; margin-top: 24px; }
   .cal-month__title { font-size: var(--title-sm); margin-bottom: 12px; }
@@ -154,7 +164,6 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   .cal-event--work_session { border-left-color: var(--pillar-development); }
   .cal-event[data-state='past'] { opacity: 0.55; }
   .legend { display: flex; gap: 8px; flex-wrap: wrap; }
-  @media (max-width: 900px) { .overview { grid-template-columns: 1fr; } }
   @media (max-width: 720px) {
     .cal-grid { grid-template-columns: 1fr; border-left: 0; }
     .cal-head, .cal-day--empty { display: none; }

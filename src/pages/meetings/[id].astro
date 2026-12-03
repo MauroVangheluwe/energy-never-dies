@@ -6,7 +6,7 @@ import StatusTag from '../../components/StatusTag.astro';
 import Gallery from '../../components/Gallery.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getMeetings, getPosts, postNumbers, originLabels, type Meeting } from '../../lib/content';
+import { getMeetings, getPosts, postNumbers, type Meeting } from '../../lib/content';
 import { formatDate } from '../../lib/dates';
 import { href } from '../../lib/url';
 
@@ -36,8 +36,7 @@ const hasBody = Boolean(meeting.body?.trim());
           <div><dt>Type</dt><dd>{d.type}</dd></div>
           <div><dt>Participants</dt><dd>{d.participants.length ? d.participants.join(', ') : 'Not recorded'}</dd></div>
           {d.pillars.length > 0 && <div><dt>Pillar</dt><dd class="tags">{d.pillars.map((p) => <PillarTag id={p} link />)}</dd></div>}
-          {d.status && <div><dt>Status in Notion</dt><dd><StatusTag status={d.status} /></dd></div>}
-          <div><dt>Source</dt><dd>{originLabels[d.origin]}</dd></div>
+          {d.status && <div><dt>Status</dt><dd><StatusTag status={d.status} /></dd></div>}
         </dl>
       </aside>
       <div>

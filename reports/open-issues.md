@@ -23,15 +23,14 @@ These posts were not in Notion. They are marked on the site ("Drafted from proje
 | My equipment list | Equipment slides | Date (now 27 Nov = upload date) |
 | First TouchDesigner tests with Breath | Night-session log + test notes written by Claude (27 Nov) | Rewrite in your own words |
 | AI-generated concept visualisations | Images in project files | Tool, prompts, date |
-| A technical R&D lab… | Lab morning report + dev log (1–2 Dec) | Rewrite; update after 4 Dec |
-| Detection benchmark | Lab test P09 | Repeat on real recordings |
+| A technical R&D lab… | Lab morning report + dev log (1–2 Dec) | Now a Draft (hidden) since the Test lab was emptied |
+| Detection benchmark | Lab test P09 | Now a Draft (hidden) since the Test lab was emptied |
 
 When a post is reviewed: remove `reviewNote` and set `origin: manual` (or keep `ai-draft` if the text stays AI-written).
 
 ## Language
 
 - Three meetings (Visit on site, Expert UX, Expert DEV of 27 Nov) are written in Dutch. They are shown with a "Notes in Dutch" label. Translate them if the jury needs English.
-- The lab notes on the Lab page are in Dutch (collapsed under "Lab notes (Dutch)").
 
 ## Not published on purpose
 
@@ -41,4 +40,10 @@ When a post is reviewed: remove `reviewNote` and set `origin: manual` (or keep `
 
 ## Deployment
 
-- The GitHub repository is private when created from this session. GitHub Pages on a free account needs a **public** repository: make it public and set *Settings → Pages → Source* to *GitHub Actions* (see README > Publishing).
+- Live at https://maurovangheluwe.github.io/energy-never-dies/ (public repository, Pages via GitHub Actions).
+- The repository is public, so its files (including the `origin`/`notion` fields in the Markdown files) can be read on GitHub. The site itself no longer mentions Notion.
+
+## Required by the briefing, currently hidden
+
+- **Time tracking** (hours per day) and **AI guidance** (critical and transparent) are both required by the briefing. Their pages are hidden (`src/pages/_time.astro`, `src/pages/_ai.astro`), see README > Hidden pages.
+- The **Test lab** page is empty until the tests are added.

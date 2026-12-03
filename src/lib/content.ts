@@ -73,7 +73,7 @@ export function relatedPosts(post: Post, posts: Post[], limit = 3) {
 }
 
 export const originLabels: Record<string, string> = {
-  notion: 'Imported from Notion',
+  notion: 'Written during the project',
   'project-files': 'Drafted from project files',
   'ai-draft': 'AI draft — to be reviewed',
   manual: 'Written on the site',
