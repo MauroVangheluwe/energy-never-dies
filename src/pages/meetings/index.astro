@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import MeetingRow from '../../components/MeetingRow.astro';
+import { getMeetings } from '../../lib/content';
+import { meetingTypes, pillars, sortByReference } from '../../config/taxonomy';
+
+const meetings = await getMeetings();
+const slug = (s: string) => s.replace(/\s+/g, '_');
+const types = sortByReference(meetings.map((m) => m.data.type), meetingTypes);
+const participants = [...new Set(meetings.flatMap((m) => m.data.participants))].sort();
+const groups = [
+  { name: 'type', label: 'Type', options: types.map((t) => ({ value: slug(t), label: t, count: meetings.filter((m) => m.data.type === t).length })) },
+  { name: 'pillar', label: 'Pillar', options: pillars.map((p) => ({ value: p.id, label: p.label, count: meetings.filter((m) => m.data.pillars.includes(p.id)).length })).filter((o) => o.count > 0) },
+  { name: 'participant', label: 'With', options: participants.map((p) => ({ value: slug(p), label: p, count: meetings.filter((m) => m.data.participants.includes(p)).length })) },
+];
+---
+<BaseLayout title="Meetings & feedback" description="Client meetings, coaching sessions, expert desks and the site visit of the Bachelor's thesis Energy Never Dies.">
+  <div class="container page">
+    <PageHeader accent="Feedback" label={`${meetings.length} sessions`} title={'Meetings &\nfeedback'}>
+      <p>Client meetings with Transfo, coaching with Koen De Weggheleire, expert desks and the site visit. The notes are shown as I wrote them, some in Dutch.</p>
+    </PageHeader>
+    <FilterBar target="meeting-list" groups={groups} total={meetings.length} noun="sessions" searchLabel="Search in the notes" />
+    <ol id="meeting-list" class="list">
+      {meetings.map((m) => <MeetingRow meeting={m} />)}
+    </ol>
+    <p class="empty" data-filter-empty="meeting-list" hidden>No sessions match these filters.</p>
+  </div>
+</BaseLayout>
+<style>.list { padding: 0; margin: 0; }</style>

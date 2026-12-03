@@ -1,0 +1,85 @@
+---
+/** One agenda item. data-when lets the browser mark it as past / now / upcoming. */
+import type { AgendaItem } from '../lib/content';
+import { formatDate, formatTime, isoDay, monthKey } from '../lib/dates';
+import PillarTag from './PillarTag.astro';
+import Tag from './Tag.astro';
+import StatusTag from './StatusTag.astro';
+
+interface Props { item: AgendaItem; compact?: boolean }
+const { item, compact = false } = Astro.props;
+const d = item.data;
+const when = d.allDay ? isoDay(d.start, true) : d.start.toISOString();
+const until = d.end ? (d.allDay ? isoDay(d.end, true) : d.end.toISOString()) : undefined;
+const time = d.allDay ? 'All day' : `${formatTime(d.start)}${d.end ? `–${formatTime(d.end)}` : ''}`;
+const day = new Intl.DateTimeFormat('en-GB', { day: '2-digit', timeZone: d.allDay ? 'UTC' : 'Europe/Brussels' }).format(d.start);
+const mon = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: d.allDay ? 'UTC' : 'Europe/Brussels' }).format(d.start);
+---
+<li
+  class:list={['event', { 'event--compact': compact }]}
+  data-when={when}
+  data-until={until}
+  data-filter-item
+  data-type={d.type.replace(/\s+/g, '_')}
+  data-pillar={d.pillars.join(' ') || 'none'}
+  data-month={monthKey(d.start, d.allDay)}
+  data-search={[d.title, d.type, d.notes ?? '', d.pillarLabel ?? ''].join(' ').toLowerCase()}
+>
+  <time class="event__date" datetime={when}>
+    <span class="event__day">{day}</span>
+    <span class="event__mon">{mon}</span>
+  </time>
+  <div class="event__main">
+    <p class="event__time">{formatDate(d.start, { weekday: 'long', year: undefined }, d.allDay)} · {time}</p>
+    <h3 class="event__title">{d.title}</h3>
+    {!compact && d.notes && <p class="event__notes">{d.notes}</p>}
+    {!compact && item.body?.trim() && (
+      <details class="event__details">
+        <summary class="mono small">Details</summary>
+        <div class="event__body prose small" set:html={item.rendered?.html} />
+      </details>
+    )}
+    <div class="event__tags">
+      <Tag>{d.type}</Tag>
+      {d.pillars.map((p) => <PillarTag id={p} />)}
+      {d.pillarLabel && d.pillars.length === 0 && <Tag tone="muted">{d.pillarLabel}</Tag>}
+      {d.priority && <Tag tone="muted">Priority: {d.priority}</Tag>}
+      {!compact && d.status && <span class="event__status"><StatusTag status={d.status} /></span>}
+      {d.location && <Tag tone="muted">{d.location}</Tag>}
+    </div>
+  </div>
+  <span class="event__state mono" aria-hidden="true"></span>
+</li>
+
+<style>
+  .event {
+    list-style: none;
+    display: grid; grid-template-columns: 84px minmax(0, 1fr) 110px; gap: var(--gap);
+    padding: 20px 0; border-bottom: 1px solid var(--line);
+  }
+  .event--compact { grid-template-columns: 72px minmax(0, 1fr); padding: 16px 0; }
+  .event--compact .event__state { display: none; }
+  .event__date { display: grid; align-content: start; line-height: 1; }
+  .event__day { font-stretch: 125%; font-weight: 900; font-size: 44px; }
+  .event__mon { font-family: var(--mono); font-size: var(--text-sm); text-transform: uppercase; margin-top: 4px; }
+  .event__time { margin: 0 0 4px; font-family: var(--mono); font-size: var(--text-sm); color: var(--muted); }
+  .event__title { font-stretch: 112%; font-weight: 800; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.1; text-transform: uppercase; }
+  .event__notes { margin: 6px 0 0; color: var(--muted); font-size: var(--text-md); }
+  .event__details { margin-top: 8px; }
+  .event__details summary { cursor: pointer; color: var(--muted); }
+  .event__body { margin-top: 10px; max-width: 70ch; }
+  .event__body :global(h3) { font-size: var(--text-md); }
+  .event__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .event__state { font-size: var(--text-xs); text-align: right; text-transform: uppercase; }
+  .event[data-state='past'] { color: var(--muted); }
+  .event[data-state='past'] .event__day { color: var(--line); }
+  .event[data-state='past'] .event__state::before { content: 'Past'; }
+  .event[data-state='now'] .event__state::before { content: '● Now'; color: var(--accent-text); }
+  .event[data-state='upcoming'] .event__day { color: var(--accent); }
+  .event[data-state='upcoming'] .event__state::before { content: 'Upcoming'; color: var(--accent-text); }
+  @media (max-width: 720px) {
+    .event { grid-template-columns: 60px minmax(0, 1fr); }
+    .event__day { font-size: 34px; }
+    .event__state { grid-column: 2; text-align: left; }
+  }
+</style>

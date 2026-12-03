@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { site, people } from '../config/site';
+import { pillars } from '../config/taxonomy';
+import { href } from '../lib/url';
+
+/** How each requirement of the school briefing is covered on this website. */
+const requirements = [
+  { req: 'Documentation (textual and visual) of research for each pillar: UX research, design and development', where: [['Pillars', 'pillars/'], ['Journal', 'journal/']] },
+  { req: 'Process of the result', where: [['Journal', 'journal/'], ['Technical lab', 'lab/']] },
+  { req: 'Reports of feedback with the customer and/or expert talks', where: [['Meetings & feedback', 'meetings/']] },
+  { req: 'Team roles: who does what?', where: [['Roles, below', '#roles']] },
+  { req: 'Time tracking: hours spent per day', where: [['Time tracking', 'time/']] },
+  { req: 'Detailed planning', where: [['Planning', 'planning/']] },
+  { req: 'Guidance from AI, critical and transparent', where: [['AI usage', 'ai/']] },
+  { req: 'Make it easy to filter on UX, Dev, Design (and other) topics', where: [['Journal filters', 'journal/'], ['Pillars', 'pillars/']] },
+];
+---
+<BaseLayout title="About the project" description="About Energy Never Dies: the briefing, the client Transfo Intiem, the concept and my responsibilities as an individual student.">
+  <div class="container page">
+    <PageHeader accent="About" label={`${site.education} · ${site.academicYear}`} title={'About the\nproject'}>
+      <p>Energy Never Dies is an immersive audiovisual installation that brings energy back into the industrial environment of Transfo in Zwevegem, through sound, light, movement and projection. It is my Bachelor’s thesis project for the Transfo Intiem event on 12 December 2026.</p>
+    </PageHeader>
+
+    <div class="cols">
+      <section aria-labelledby="client-title">
+        <SectionTitle title="Client" id="client-title" />
+        <div class="prose">
+          <p><strong>Transfo Intiem, Zwevegem.</strong> Transfo is a former industrial site in Zwevegem. The event Transfo Intiem takes place on 12 December 2026, from 17:00 to 22:00. This year’s theme is <em>Breath</em>.</p>
+          <p>My client contacts are Simon Vanwynghene and Dieter Declercq. The soundscape <em>Breath</em> is produced by Bart Noels.</p>
+          <p>During the location visit, Transfo expected 1,500 to 3,000 visitors, mostly families and groups of friends of different ages (<a href={href('meetings/visit-on-site-2026-11-12/')}>site visit notes</a>).</p>
+        </div>
+      </section>
+      <section aria-labelledby="brief-title">
+        <SectionTitle title="The brief" id="brief-title" />
+        <div class="prose">
+          <p>I chose the Transfo Intiem <em>Soundscape</em> project on 29 October 2026. The goal of the brief is an audiovisual experience where sound and visuals work together to create an immersive atmosphere.</p>
+          <p>Because I work alone, my coach Koen De Weggheleire and I agreed to keep the main idea of the brief but make the installation smaller and realistic for one person (<a href={href('journal/choosing-the-client/')}>Choosing the client</a>, <a href={href('journal/understanding-the-brief/')}>Understanding the brief</a>).</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="section" aria-labelledby="concept-title">
+      <SectionTitle title="Concept" id="concept-title" meta="As documented so far" />
+      <div class="prose">
+        <p>The concept grew out of the location visit and the soundscape. After the visit, my first idea was to <strong>let the old factory come back to life</strong>, as if the machines start working again, with sound, light and projection reacting to the soundscape.</p>
+        <p>Listening to <em>Breath</em> many times showed that its energy is not just volume: it alternates between rest, build-up and release. In my notes I described it as “energy that constantly changes form, but never completely disappears” (<a href={href('journal/listening-to-breath/')}>Listening to Breath</a>).</p>
+        <p>The current technical research looks at a plasma ball that visitors can touch as a second source of energy next to the soundscape, and at projection on two projectors (<a href={href('journal/technical-rd-lab/')}>Technical R&amp;D lab</a>). These choices are still being tested.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="roles-title">
+      <SectionTitle title="Roles & responsibilities" id="roles-title" meta={site.team} />
+      <p class="lead">I am the only student on this project, so I am responsible for all three pillars, the technical installation and its operation during the event.</p>
+      <ul class="roles">
+        {pillars.map((p) => (
+          <li data-reveal>
+            <span class="roles__n">{p.number}</span>
+            <span><strong>{p.label}</strong><span class="muted">{p.description}</span></span>
+            <span class="mono small">Mauro Vangheluwe</span>
+          </li>
+        ))}
+        <li data-reveal>
+          <span class="roles__n">04</span>
+          <span><strong>Installation &amp; operation</strong><span class="muted">Equipment, mounting, safety, set-up in the week before the event and solving technical problems on the evening itself (site visit, 12 November).</span></span>
+          <span class="mono small">Mauro Vangheluwe</span>
+        </li>
+      </ul>
+      <h3 class="mono small people-title">People</h3>
+      <table class="table people">
+        <thead><tr><th>Person</th><th>Role</th></tr></thead>
+        <tbody>{people.map((p) => <tr><td><strong>{p.name}</strong></td><td>{p.role}</td></tr>)}</tbody>
+      </table>
+    </section>
+
+    <section class="section" aria-labelledby="final-title">
+      <SectionTitle title="The final installation" id="final-title" />
+      <div class="prose">
+        <p>Set-up is planned from 7 to 12 December, the event is on 12 December and the jury on 17 December. The final installation will be documented here after the event. Until then, the <a href={href('journal/')}>journal</a> and the <a href={href('lab/')}>lab</a> show the work in progress.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="req-title">
+      <SectionTitle title="School requirements" id="req-title" meta="From the official briefing" />
+      <p class="lead">The briefing of the Bachelor’s thesis asks for a process blog. This is where each requirement can be found.</p>
+      <ul class="reqs">
+        {requirements.map((r) => (
+          <li data-reveal>
+            <span>{r.req}</span>
+            <span class="reqs__links mono small">{r.where.map(([label, path]) => <a href={path.startsWith('#') ? path : href(path)}>{label} →</a>)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gap) * 2); }
+  .cols .prose { margin-top: 18px; }
+  .section .prose { margin-top: 18px; }
+  .roles { list-style: none; padding: 0; margin: 24px 0 0; }
+  .roles li { display: grid; grid-template-columns: 90px 1fr 200px; gap: var(--gap); align-items: center; padding: 18px 0; border-bottom: 1px solid var(--ink); }
+  .roles__n { font-stretch: 125%; font-weight: 900; font-size: 48px; line-height: 1; color: var(--accent); }
+  .roles strong { display: block; text-transform: uppercase; font-weight: 800; font-size: var(--text-lg); }
+  .roles .muted { display: block; font-size: var(--text-md); }
+  .people-title { margin: 40px 0 8px; font-weight: 500; color: var(--muted); }
+  .people { max-width: 860px; }
+  .reqs { list-style: none; padding: 0; margin: 20px 0 0; }
+  .reqs li { display: grid; grid-template-columns: 1fr 280px; gap: var(--gap); padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .reqs__links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 1fr; }
+    .roles li { grid-template-columns: 60px 1fr; }
+    .roles li > :last-child { grid-column: 2; }
+    .reqs li { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>

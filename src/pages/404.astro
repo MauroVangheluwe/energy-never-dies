@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { href } from '../lib/url';
+---
+<BaseLayout title="Page not found">
+  <div class="container page">
+    <PageHeader accent="404" label="Page not found" title={'Lost\nenergy'}>
+      <p>This page does not exist (anymore). Go back to the <a href={href('')}>overview</a> or the <a href={href('journal/')}>journal</a>.</p>
+    </PageHeader>
+  </div>
+</BaseLayout>

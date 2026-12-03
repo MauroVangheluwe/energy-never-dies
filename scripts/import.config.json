@@ -1,0 +1,16 @@
+{
+  "$comment": "Settings for `npm run import:notion`. See README > Importing Notion content.",
+  "defaultSource": "_private/notion-export.zip",
+  "databases": {
+    "journal": "Process Journal",
+    "meetings": "Meetings & Feedback",
+    "agenda": "Project Agenda"
+  },
+  "ignoreDatabases": ["Untitled"],
+  "publishAttachments": [],
+  "meetingPillarKeywords": {
+    "experience-design": ["UX"],
+    "visual-design": ["Design"],
+    "development": ["DEV", "Dev"]
+  }
+}

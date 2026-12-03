@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
+import PostRow from '../../components/PostRow.astro';
+import MeetingRow from '../../components/MeetingRow.astro';
+import EventRow from '../../components/EventRow.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { pillars, type PillarId } from '../../config/taxonomy';
+import { getPosts, getMeetings, getAgenda, getAiEntries, getLabTests, postNumbers, themeOptions } from '../../lib/content';
+import { href } from '../../lib/url';
+
+export function getStaticPaths() {
+  return pillars.map((p) => ({ params: { pillar: p.id }, props: { pillar: p } }));
+}
+const { pillar } = Astro.props as { pillar: (typeof pillars)[number] };
+const id = pillar.id as PillarId;
+const all = await getPosts();
+const numbers = postNumbers(all);
+const posts = all.filter((p) => p.data.pillars.includes(id));
+const meetings = (await getMeetings()).filter((m) => m.data.pillars.includes(id));
+const agenda = (await getAgenda()).filter((a) => a.data.pillars.includes(id));
+const ai = (await getAiEntries()).filter((a) => a.data.pillars.includes(id));
+const lab = id === 'development' ? await getLabTests() : [];
+const tests = posts.filter((p) => p.data.test);
+const groups = [
+  { name: 'theme', label: 'Theme', options: themeOptions(posts).map((t) => ({ value: t.replace(/\s+/g, '_'), label: t, count: posts.filter((x) => x.data.themes.includes(t)).length })) },
+];
+---
+<BaseLayout title={pillar.label} description={`${pillar.label}: ${pillar.description}`}>
+  <div class="container page">
+    <PageHeader accent={`Pillar ${pillar.number}`} label={pillar.short} title={pillar.label.replace(' ', '\n')}>
+      <p>{pillar.description}</p>
+    </PageHeader>
+
+    <ul class="summary mono" data-reveal>
+      <li><strong>{posts.length}</strong> journal posts</li>
+      <li><strong>{tests.length}</strong> documented technical tests</li>
+      <li><strong>{meetings.length}</strong> feedback sessions</li>
+      <li><strong>{agenda.length}</strong> agenda items</li>
+      {lab.length > 0 && <li><a href={href('lab/')}><strong>{lab.length}</strong> lab tests</a></li>}
+    </ul>
+
+    <section class="section" aria-labelledby="posts-title">
+      <SectionTitle title="Journal" id="posts-title" meta={`${posts.length} posts`} />
+      {posts.length > 0 ? (
+        <>
+          <FilterBar target="pillar-posts" groups={groups} total={posts.length} noun="posts" />
+          <ol id="pillar-posts" class="list">{posts.map((p) => <PostRow post={p} number={numbers.get(p.id)} />)}</ol>
+          <p class="empty" data-filter-empty="pillar-posts" hidden>No posts match these filters.</p>
+        </>
+      ) : <p class="empty">No posts for this pillar yet.</p>}
+    </section>
+
+    <section class="section" aria-labelledby="feedback-title">
+      <SectionTitle title="Feedback" id="feedback-title" meta={`${meetings.length} sessions`} />
+      {meetings.length > 0 ? <ol class="list">{meetings.map((m) => <MeetingRow meeting={m} />)}</ol> : <p class="empty">No feedback sessions linked to this pillar yet.</p>}
+    </section>
+
+    <section class="section" aria-labelledby="agenda-title">
+      <SectionTitle title="Planning" id="agenda-title" meta={`${agenda.length} items`} />
+      {agenda.length > 0 ? <ol class="list">{agenda.map((a) => <EventRow item={a} />)}</ol> : <p class="empty">No agenda items with this pillar.</p>}
+    </section>
+
+    {ai.length > 0 && (
+      <section class="section" aria-labelledby="ai-title">
+        <SectionTitle title="AI usage" id="ai-title" meta={`${ai.length} entries`} />
+        <ul class="ai-list">{ai.map((a) => <li><a href={href(`ai/#${a.id}`)}>{a.data.title}</a> <span class="mono muted small">{a.data.tools.join(', ')}</span></li>)}</ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+<style>
+  .summary { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: var(--text-sm); }
+  .summary strong { font-size: var(--text-lg); font-family: var(--display); font-weight: 900; }
+  .list { padding: 0; margin: 0; }
+  .ai-list { list-style: none; padding: 0; margin: 0; }
+  .ai-list li { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>

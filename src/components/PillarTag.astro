@@ -1,0 +1,22 @@
+---
+import { pillarById } from '../config/taxonomy';
+import { href } from '../lib/url';
+interface Props { id: string; link?: boolean }
+const { id, link = false } = Astro.props;
+const p = pillarById(id);
+---
+{p && (link ? (
+  <a class="pillar" href={href(`pillars/${p.id}/`)} style={`--c: var(--pillar-${p.id})`}><span class="pillar__dot" aria-hidden="true"></span>{p.label}</a>
+) : (
+  <span class="pillar" style={`--c: var(--pillar-${p.id})`}><span class="pillar__dot" aria-hidden="true"></span>{p.label}</span>
+))}
+
+<style>
+  .pillar {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: var(--text-xs); line-height: 1.3;
+    padding: 2px 8px; border: 1px solid var(--ink); white-space: nowrap; text-decoration: none;
+  }
+  .pillar__dot { width: 8px; height: 8px; background: var(--c); flex: none; }
+  a.pillar:hover { background: var(--ink); color: #fff; }
+</style>

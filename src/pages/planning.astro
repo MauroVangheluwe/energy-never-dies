@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import EventRow from '../components/EventRow.astro';
+import FilterBar from '../components/FilterBar.astro';
+import { getAgenda } from '../lib/content';
+import { eventTypes, pillars, sortByReference } from '../config/taxonomy';
+import { isoDay, monthKey, monthLabel, formatTime } from '../lib/dates';
+
+const agenda = await getAgenda();
+const slug = (s: string) => s.replace(/\s+/g, '_');
+const types = sortByReference(agenda.map((a) => a.data.type), eventTypes);
+const groups = [
+  { name: 'type', label: 'Type', options: types.map((t) => ({ value: slug(t), label: t, count: agenda.filter((a) => a.data.type === t).length })) },
+  { name: 'pillar', label: 'Pillar', options: pillars.map((p) => ({ value: p.id, label: p.label, count: agenda.filter((a) => a.data.pillars.includes(p.id)).length })).filter((o) => o.count > 0) },
+];
+
+// Group the list by month.
+const months = [...new Set(agenda.map((a) => monthKey(a.data.start, a.data.allDay)))].sort();
+const deadlines = agenda.filter((a) => a.data.type === 'Deadline');
+const done = agenda.filter((a) => a.data.status === 'Done');
+
+// Calendar: every month between the first and last item, weeks start on Monday.
+function monthGrid(key: string) {
+  const [y, m] = key.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const offset = (first.getUTCDay() + 6) % 7;
+  const cells: (string | null)[] = Array(offset).fill(null);
+  for (let d = 1; d <= days; d++) cells.push(`${key}-${String(d).padStart(2, '0')}`);
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}
+const byDay = new Map<string, typeof agenda>();
+for (const a of agenda) {
+  const k = isoDay(a.data.start, a.data.allDay);
+  byDay.set(k, [...(byDay.get(k) ?? []), a]);
+  // Multi-day all-day items (e.g. installation week) only appear on their start day.
+}
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+---
+<BaseLayout title="Planning" description="Project agenda of Energy Never Dies: deadlines, expert desks, meetings, work sessions and events, as a list and a calendar.">
+  <div class="container page">
+    <PageHeader accent="Planning" label={`${agenda.length} items from the Project Agenda`} title={'Project\nagenda'}>
+      <p>Deadlines, expert desks, meetings, work sessions and events, with the dates, types, pillars and statuses from my Notion agenda. Past items are greyed out; upcoming items are marked in blue.</p>
+    </PageHeader>
+
+    <div class="overview">
+      <section aria-labelledby="deadlines-title">
+        <SectionTitle title="Upcoming deadlines" id="deadlines-title" />
+        <ul class="mini" data-upcoming-list>
+          {deadlines.map((d) => <EventRow item={d} compact />)}
+        </ul>
+        <p class="empty" data-upcoming-empty hidden>No upcoming deadlines.</p>
+      </section>
+      <section aria-labelledby="done-title">
+        <SectionTitle title="Completed milestones" id="done-title" meta="Status “Done” in Notion" />
+        <ul class="mini">
+          {done.map((d) => <EventRow item={d} compact />)}
+        </ul>
+        <p class="note mono small">Several past items still have the status “Backlog” in Notion. Their status is shown as it is in Notion; nothing is marked as done here unless it was marked done there.</p>
+      </section>
+    </div>
+
+    <section class="section" aria-labelledby="agenda-title">
+      <SectionTitle title="Full agenda" id="agenda-title">
+        <div class="view-toggle" role="group" aria-label="View" data-view-toggle>
+          <button type="button" class="chip" aria-pressed="true" data-view="list">List</button>
+          <button type="button" class="chip" aria-pressed="false" data-view="calendar">Calendar</button>
+        </div>
+      </SectionTitle>
+
+      <div data-view-panel="list">
+        <FilterBar target="agenda-list" groups={groups} total={agenda.length} noun="items" searchLabel="Search the agenda" />
+        <ol id="agenda-list" class="list">
+          {months.map((m) => (
+            <>
+              <li class="month" aria-hidden="true" data-filter-heading><span class="display">{monthLabel(m)}</span></li>
+              {agenda.filter((a) => monthKey(a.data.start, a.data.allDay) === m).map((a) => <EventRow item={a} />)}
+            </>
+          ))}
+        </ol>
+        <p class="empty" data-filter-empty="agenda-list" hidden>No items match these filters.</p>
+      </div>
+
+      <div data-view-panel="calendar" class="calendar" hidden>
+        {months.map((m) => (
+          <section class="cal-month" aria-label={monthLabel(m)}>
+            <h3 class="cal-month__title display">{monthLabel(m)}</h3>
+            <div class="cal-grid" role="list">
+              {weekdays.map((w) => <span class="cal-head mono" aria-hidden="true">{w}</span>)}
+              {monthGrid(m).map((day) => day ? (
+                <div class="cal-day" role="listitem" data-when={day} aria-label={day}>
+                  <span class="cal-day__num mono">{Number(day.slice(8))}</span>
+                  {(byDay.get(day) ?? []).map((a) => (
+                    <span class:list={['cal-event', `cal-event--${slug(a.data.type).toLowerCase()}`]} data-when={a.data.allDay ? isoDay(a.data.start, true) : a.data.start.toISOString()} data-until={a.data.end ? (a.data.allDay ? isoDay(a.data.end, true) : a.data.end.toISOString()) : undefined}>
+                      {!a.data.allDay && <span class="mono">{formatTime(a.data.start)} </span>}{a.data.title}
+                    </span>
+                  ))}
+                </div>
+              ) : <div class="cal-day cal-day--empty" aria-hidden="true"></div>)}
+            </div>
+          </section>
+        ))}
+        <p class="mono small muted legend">
+          <span class="cal-event cal-event--deadline">Deadline</span>
+          <span class="cal-event cal-event--expert_desk">Expert desk</span>
+          <span class="cal-event cal-event--meeting">Meeting</span>
+          <span class="cal-event cal-event--work_session">Work session</span>
+          <span class="cal-event">Other</span>
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-view-panel]');
+  function show(view: string) {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    panels.forEach((p) => (p.hidden = p.dataset.viewPanel !== view));
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.view!)));
+  if (location.hash === '#calendar') show('calendar');
+</script>
+
+<style>
+  .overview { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gap) * 2); }
+  .mini { padding: 0; margin: 0; }
+  .note { margin-top: 14px; color: var(--muted); }
+  .view-toggle { display: flex; gap: 6px; }
+  .list { padding: 0; margin: 0; }
+  .month { list-style: none; padding: 32px 0 8px; border-bottom: 1px solid var(--ink); }
+  .month .display { font-size: var(--title-sm); }
+
+  .calendar { display: grid; gap: 48px; margin-top: 24px; }
+  .cal-month__title { font-size: var(--title-sm); margin-bottom: 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
+  .cal-head { padding: 6px 8px; font-size: var(--text-xs); color: var(--muted); border-right: 1px solid var(--line); border-bottom: 1px solid var(--ink); }
+  .cal-day { min-height: 110px; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .cal-day--empty { background: var(--surface-2); }
+  .cal-day__num { font-size: var(--text-xs); color: var(--muted); }
+  .cal-day[data-state='now'] { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .cal-day[data-state='now'] .cal-day__num { color: var(--accent-text); font-weight: 600; }
+  .cal-event {
+    display: inline-block; font-size: 12px; line-height: 1.25; padding: 3px 5px;
+    border-left: 3px solid var(--ink); background: var(--surface-2); overflow-wrap: anywhere;
+  }
+  .cal-event--deadline { border-left-color: var(--accent); }
+  .cal-event--expert_desk { border-left-color: var(--pillar-visual-design); }
+  .cal-event--meeting { border-left-color: var(--pillar-experience-design); }
+  .cal-event--work_session { border-left-color: var(--pillar-development); }
+  .cal-event[data-state='past'] { opacity: 0.55; }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .overview { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .cal-grid { grid-template-columns: 1fr; border-left: 0; }
+    .cal-head, .cal-day--empty { display: none; }
+    .cal-day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; border-right: 0; }
+    .cal-day:not(:has(.cal-event)) { display: none; }
+  }
+</style>

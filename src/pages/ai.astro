@@ -1,0 +1,119 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import PillarTag from '../components/PillarTag.astro';
+import Tag from '../components/Tag.astro';
+import PostRow from '../components/PostRow.astro';
+import { getAiEntries, getPosts, postNumbers, originLabels } from '../lib/content';
+import { aiPurposes, sortByReference } from '../config/taxonomy';
+import { formatRange } from '../lib/dates';
+import { href } from '../lib/url';
+
+const entries = await getAiEntries();
+const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content, hasBody: Boolean(e.body?.trim()) })));
+const posts = await getPosts();
+const numbers = postNumbers(posts);
+const aiPosts = posts.filter((p) => p.data.ai?.used || p.data.themes.includes('AI Usage'));
+const tools = [...new Set(entries.flatMap((e) => e.data.tools))];
+const purposes = sortByReference(entries.flatMap((e) => e.data.purposes), aiPurposes);
+---
+<BaseLayout title="AI usage & transparency" description="How AI was used in the Bachelor's thesis Energy Never Dies: tools, purposes, limitations and the decisions that remain mine.">
+  <div class="container page">
+    <PageHeader accent="Transparency" label={`${entries.length} documented uses`} title={'AI usage &\ntransparency'}>
+      <p>The briefing asks to be critical and transparent about guidance from AI. This page lists every documented use: which tool, for what, what went wrong and what it could not do. I remain responsible for the final decisions and the result.</p>
+    </PageHeader>
+
+    <div class="principles" data-reveal>
+      <div><h2 class="mono small">Responsibility</h2><p>AI output is a proposal. I decide what is used in the installation and I check it on real hardware.</p></div>
+      <div><h2 class="mono small">Labels</h2><p>Posts drafted by AI or from project files are marked at the top of the post and in the journal (“AI draft”).</p></div>
+      <div><h2 class="mono small">No invented data</h2><p>Hours, feedback and test results only come from my own documentation. Simulated results are labelled as simulated.</p></div>
+    </div>
+
+    <section class="section" aria-labelledby="overview-title">
+      <SectionTitle title="Overview" id="overview-title" />
+      <dl class="overview mono small">
+        <div><dt>Tools</dt><dd>{tools.map((t) => <Tag>{t}</Tag>)}</dd></div>
+        <div><dt>Purposes</dt><dd>{purposes.map((p) => <Tag tone="muted">{p}</Tag>)}</dd></div>
+        <div><dt>Related posts</dt><dd>{aiPosts.length}</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="log-title">
+      <SectionTitle title="Log" id="log-title" meta="Newest first" />
+      <ol class="log">
+        {rendered.map(({ e, Content, hasBody }) => {
+          const d = e.data;
+          const related = d.related.map((id) => posts.find((p) => p.id === id)).filter((p) => p !== undefined);
+          return (
+            <li id={e.id} class="entry" data-reveal>
+              <header class="entry__head">
+                <p class="mono small muted">{formatRange(d.date, d.endDate)}</p>
+                <h3 class="entry__title">{d.title}</h3>
+                <div class="entry__tags">
+                  {d.tools.map((t) => <Tag>{t}</Tag>)}
+                  {d.purposes.map((p) => <Tag tone="muted">{p}</Tag>)}
+                  {d.pillars.map((p) => <PillarTag id={p} />)}
+                </div>
+              </header>
+              <div class="entry__grid">
+                <div>
+                  <h4 class="mono small muted">What AI did</h4>
+                  <p>{d.summary}</p>
+                  {hasBody && <div class="prose small"><Content /></div>}
+                </div>
+                <div>
+                  <h4 class="mono small muted">Limitations &amp; mistakes</h4>
+                  {d.limitations.length ? <ul>{d.limitations.map((l) => <li>{l}</li>)}</ul> : <p class="muted">None documented.</p>}
+                </div>
+                <div>
+                  <h4 class="mono small muted">My decisions &amp; contribution</h4>
+                  {d.decisions ? <p>{d.decisions}</p> : <p class="todo mono small">To be completed by Mauro.</p>}
+                </div>
+                {related.length > 0 && (
+                  <div>
+                    <h4 class="mono small muted">Related posts</h4>
+                    <ul>{related.map((p) => <li><a href={href(`journal/${p!.id}/`)}>{p!.data.title}</a></li>)}</ul>
+                  </div>
+                )}
+              </div>
+              {d.reviewNote && <p class="mono small muted entry__source">{originLabels[d.origin]}. {d.reviewNote}</p>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="posts-title">
+      <SectionTitle title="Posts involving AI" id="posts-title" meta={`${aiPosts.length} posts`} />
+      <ol class="list">{aiPosts.map((p) => <PostRow post={p} number={numbers.get(p.id)} compact />)}</ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .principles > div { border-top: 2px solid var(--ink); padding-top: 12px; }
+  .principles h2 { margin: 0 0 6px; font-weight: 600; }
+  .principles p { margin: 0; font-size: var(--text-md); }
+  .overview { margin: 16px 0 0; }
+  .overview > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .overview dt { color: var(--muted); }
+  .overview dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .log { list-style: none; padding: 0; margin: 0; }
+  .entry { padding: 28px 0; border-bottom: 1px solid var(--ink); scroll-margin-top: 90px; }
+  .entry:target { background: var(--accent-soft); }
+  .entry__head p { margin: 0 0 6px; }
+  .entry__title { font-stretch: 115%; font-weight: 800; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.05; text-transform: uppercase; }
+  .entry__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .entry__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--gap); margin-top: 20px; font-size: var(--text-md); }
+  .entry__grid h4 { margin: 0 0 6px; font-weight: 500; }
+  .entry__grid p { margin: 0 0 8px; }
+  .entry__grid ul { margin: 0; padding-left: 1.2em; }
+  .entry__grid li + li { margin-top: 4px; }
+  .todo { display: inline-block; padding: 4px 8px; border: 1px dashed var(--muted); color: var(--muted); }
+  .entry__source { margin: 16px 0 0; }
+  .list { padding: 0; margin: 0; }
+  @media (max-width: 900px) { .principles, .entry__grid { grid-template-columns: minmax(0, 1fr); } .overview > div { grid-template-columns: 100px minmax(0, 1fr); } }
+</style>

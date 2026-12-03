@@ -1,0 +1,16 @@
+---
+import { originLabels } from '../lib/content';
+interface Props { origin?: string; note?: string; lang?: string }
+const { origin, note, lang } = Astro.props;
+---
+{(note || lang === 'nl') && (
+  <aside class="notice notice--accent review-note" role="note">
+    {origin && <strong>{originLabels[origin] ?? origin}.</strong>} {note}
+    {lang === 'nl' && <p class="review-note__lang">These notes are in Dutch, as written at the time.</p>}
+  </aside>
+)}
+
+<style>
+  .review-note { margin: 0 0 32px; max-width: var(--read); }
+  .review-note__lang { margin: 6px 0 0; }
+</style>

@@ -1,0 +1,63 @@
+# Build the site and deploy it to GitHub Pages.
+# Based on the official Astro guide: https://docs.astro.build/en/guides/deploy/github/
+#
+# Runs on every push to `main` and can be started by hand (Actions tab → Deploy → Run workflow).
+# If the build fails (for example invalid frontmatter), nothing is deployed and the live site stays as it was.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only what is needed: read the code, write to Pages, get an OIDC token for the deployment.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never run two deployments at the same time; a newer push cancels nothing that is already deploying.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repository using git
+        uses: actions/checkout@v7
+
+      # The site URL and base path are derived from the repository name,
+      # so renaming the repository does not break links.
+      # Custom domain? Add a repository variable SITE_URL (Settings → Secrets and variables → Actions → Variables).
+      - name: Work out site URL and base path
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ -n "${{ vars.SITE_URL }}" ]; then
+            echo "SITE_URL=${{ vars.SITE_URL }}" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          elif [ "${repo,,}" = "${owner}.github.io" ]; then
+            echo "SITE_URL=https://${owner}.github.io" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            echo "SITE_URL=https://${owner}.github.io" >> "$GITHUB_ENV"
+            echo "BASE_PATH=/${repo}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install, build, and upload your site
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

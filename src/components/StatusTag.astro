@@ -1,0 +1,7 @@
+---
+import Tag from './Tag.astro';
+interface Props { status?: string }
+const { status } = Astro.props;
+const tone = status === 'Published' || status === 'Done' ? 'good' : status === 'In Progress' ? 'accent' : 'dashed';
+---
+{status && <Tag tone={tone}>{status}</Tag>}

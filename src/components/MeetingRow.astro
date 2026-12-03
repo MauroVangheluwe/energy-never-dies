@@ -1,0 +1,58 @@
+---
+import type { Meeting } from '../lib/content';
+import { formatDate } from '../lib/dates';
+import { href } from '../lib/url';
+import PillarTag from './PillarTag.astro';
+import Tag from './Tag.astro';
+import StatusTag from './StatusTag.astro';
+
+interface Props { meeting: Meeting }
+const { meeting } = Astro.props;
+const d = meeting.data;
+const slug = (s: string) => s.replace(/\s+/g, '_');
+const empty = !meeting.body?.trim();
+---
+<li
+  class="meeting"
+  data-filter-item
+  data-type={slug(d.type)}
+  data-pillar={d.pillars.join(' ') || 'none'}
+  data-participant={d.participants.map(slug).join(' ') || 'unknown'}
+  data-search={[d.title, d.type, ...d.participants, meeting.body ?? ''].join(' ').toLowerCase()}
+  data-reveal
+>
+  <a href={href(`meetings/${meeting.id}/`)} class="meeting__link">
+    <span class="meeting__date mono">{formatDate(d.date, { weekday: 'short' })}</span>
+    <span class="meeting__main">
+      <span class="meeting__title">{d.title}</span>
+      <span class="meeting__tags">
+        <Tag>{d.type}</Tag>
+        {d.pillars.map((p) => <PillarTag id={p} />)}
+        {d.participants.length > 0 && <Tag tone="muted">With {d.participants.join(' & ')}</Tag>}
+        {d.status && d.status !== 'Done' && <StatusTag status={d.status} />}
+        {d.lang === 'nl' && <Tag tone="dashed">Notes in Dutch</Tag>}
+        {empty && <Tag tone="dashed">No notes recorded</Tag>}
+      </span>
+    </span>
+    <span class="meeting__arrow" aria-hidden="true">→</span>
+  </a>
+</li>
+
+<style>
+  .meeting { list-style: none; border-bottom: 1px solid var(--ink); }
+  .meeting__link {
+    display: grid; grid-template-columns: 200px minmax(0, 1fr) 40px; gap: var(--gap); align-items: center;
+    padding: 22px 0; text-decoration: none; transition: padding var(--fast) ease;
+  }
+  .meeting__link:hover { padding-left: 16px; color: inherit; }
+  .meeting__link:hover .meeting__arrow, .meeting__link:hover .meeting__title { color: var(--accent-text); }
+  .meeting__date { font-size: var(--text-sm); color: var(--muted); }
+  .meeting__main { display: grid; gap: 8px; }
+  .meeting__title { font-stretch: 115%; font-weight: 800; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.05; text-transform: uppercase; transition: color var(--fast) ease; }
+  .meeting__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .meeting__arrow { font-size: 28px; text-align: right; transition: color var(--fast) ease; }
+  @media (max-width: 720px) {
+    .meeting__link { grid-template-columns: minmax(0, 1fr) 28px; }
+    .meeting__date { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+/** Page header in the style of the Capita Selecta demos: mono label, huge display title, intro. */
+interface Props {
+  label?: string;
+  accent?: string;
+  title: string;
+  size?: 'xl' | 'lg' | 'md';
+}
+const { label, accent, title, size = 'lg' } = Astro.props;
+const lines = title.split('\n');
+---
+<header class="page-header">
+  {(label || accent) && (
+    <p class="label" data-reveal>
+      {accent && <span class="accent">{accent}</span>}{accent && label && ' — '}{label}
+    </p>
+  )}
+  <h1 class:list={['display', `page-header__title--${size}`]}>
+    {lines.map((line) => <span class="reveal-line"><span>{line}</span></span>)}
+  </h1>
+  {Astro.slots.has('default') && <div class="lead page-header__intro" data-reveal><slot /></div>}
+</header>
+
+<style>
+  .page-header { margin-bottom: clamp(40px, 5vw, 56px); }
+  .page-header__title--xl { font-size: var(--title-xl); }
+  .page-header__title--lg { font-size: var(--title-lg); }
+  .page-header__title--md { font-size: var(--title-md); }
+  .page-header__intro { margin-top: 28px; }
+  .page-header__intro :global(p) { margin: 0; }
+  .page-header__intro :global(p + p) { margin-top: 0.6em; }
+</style>

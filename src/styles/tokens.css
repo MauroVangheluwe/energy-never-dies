@@ -1,0 +1,51 @@
+/*
+ * Design tokens.
+ * Derived from the Capita Selecta demos (Remix 3): white paper, black ink lines,
+ * one accent colour (cornflower blue #6495ED; the Capita Selecta demos used orange #ff4a1c), Archivo (wide, heavy, uppercase) for display type and
+ * IBM Plex Mono for labels and metadata.
+ * Change the look of the whole site here.
+ */
+:root {
+  /* Colour */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f1ee;
+  --line: #d8d6d1;
+  --ink: #111111;
+  --muted: #615e59;          /* slightly darker than the demo (#6e6b66) for AA contrast on small text */
+  --accent: #6495ed;         /* decorative accent (cornflower blue): rules, numbers, hover, focus */
+  --accent-text: #2b5cc2;    /* darker accent for small text on white (AA contrast) */
+  --accent-soft: #eef3fd;    /* tinted background for notices and highlights */
+  --on-accent: #ffffff;
+  --good: #11804a;
+  --bad: #d1301f;
+
+  /* Pillar colours (small markers only) */
+  --pillar-experience-design: #d9480f;
+  --pillar-visual-design: #8a3ffc;
+  --pillar-development: #11804a;
+
+  /* Type */
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 17px;
+  --text-base: clamp(17px, 0.4vw + 15.5px, 20px);
+  --text-lg: clamp(19px, 0.6vw + 16px, 24px);
+  --title-xl: clamp(52px, 10vw, 140px);
+  --title-lg: clamp(40px, 7vw, 96px);
+  --title-md: clamp(30px, 4.4vw, 60px);
+  --title-sm: clamp(22px, 2vw, 30px);
+
+  /* Layout */
+  --max: 1360px;
+  --read: 72ch;
+  --pad: clamp(20px, 4vw, 40px);
+  --gap: clamp(16px, 2.4vw, 32px);
+  --section: clamp(56px, 8vw, 104px);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --fast: 160ms;
+}

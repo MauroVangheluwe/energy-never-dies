@@ -1,0 +1,79 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PillarTag from '../../components/PillarTag.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import Gallery from '../../components/Gallery.astro';
+import ReviewNote from '../../components/ReviewNote.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getMeetings, getPosts, postNumbers, originLabels, type Meeting } from '../../lib/content';
+import { formatDate } from '../../lib/dates';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const meetings = await getMeetings();
+  return meetings.map((meeting, i) => ({ params: { id: meeting.id }, props: { meeting, newer: meetings[i - 1], older: meetings[i + 1] } }));
+}
+interface Props { meeting: Meeting; newer?: Meeting; older?: Meeting }
+const { meeting, newer, older } = Astro.props;
+const d = meeting.data;
+const { Content } = await render(meeting);
+const posts = await getPosts();
+const numbers = postNumbers(posts);
+const related = d.related.map((id) => posts.find((p) => p.id === id)).filter((p) => p !== undefined);
+const hasBody = Boolean(meeting.body?.trim());
+---
+<BaseLayout title={`${d.title} (${formatDate(d.date)})`} description={`${d.type} — ${formatDate(d.date)}${d.participants.length ? ` with ${d.participants.join(' & ')}` : ''}.`} type="article">
+  <article class="container page">
+    <header class="head">
+      <p class="label" data-reveal><a href={href('meetings/')} class="back">← Meetings</a> <span class="accent">{d.type}</span></p>
+      <h1 class="display title"><span class="reveal-line"><span>{d.title}</span></span></h1>
+    </header>
+    <div class="layout">
+      <aside class="meta mono" aria-label="Meeting details">
+        <dl>
+          <div><dt>Date</dt><dd>{formatDate(d.date, { weekday: 'long' })}</dd></div>
+          <div><dt>Type</dt><dd>{d.type}</dd></div>
+          <div><dt>Participants</dt><dd>{d.participants.length ? d.participants.join(', ') : 'Not recorded'}</dd></div>
+          {d.pillars.length > 0 && <div><dt>Pillar</dt><dd class="tags">{d.pillars.map((p) => <PillarTag id={p} link />)}</dd></div>}
+          {d.status && <div><dt>Status in Notion</dt><dd><StatusTag status={d.status} /></dd></div>}
+          <div><dt>Source</dt><dd>{originLabels[d.origin]}</dd></div>
+        </dl>
+      </aside>
+      <div>
+        <ReviewNote origin={d.origin} note={d.reviewNote} lang={d.lang} />
+        {hasBody ? <div class="prose" lang={d.lang}><Content /></div> : <p class="empty">No notes were recorded for this session.</p>}
+        <Gallery items={d.gallery} title="Photos" />
+      </div>
+    </div>
+    {related.length > 0 && (
+      <section class="section">
+        <div class="section-title"><h2>Related posts</h2></div>
+        <ol class="list">{related.map((p) => <PostRow post={p!} number={numbers.get(p!.id)} compact />)}</ol>
+      </section>
+    )}
+    <nav class="prev-next" aria-label="More sessions">
+      {older ? <a href={href(`meetings/${older.id}/`)}><span class="mono small">← Earlier</span><strong>{older.data.title}</strong></a> : <span />}
+      {newer ? <a href={href(`meetings/${newer.id}/`)} class="next"><span class="mono small">Later →</span><strong>{newer.data.title}</strong></a> : <span />}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .back { text-decoration: none; margin-right: 12px; }
+  .head { margin-bottom: 48px; }
+  .title { font-size: var(--title-md); }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: calc(var(--gap) * 2); align-items: start; }
+  .meta { position: sticky; top: 84px; font-size: var(--text-sm); border-top: 2px solid var(--ink); }
+  .meta dl { margin: 0; }
+  .meta dl > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .meta dt { color: var(--muted); font-size: var(--text-xs); margin-bottom: 4px; }
+  .meta dd { margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .list { padding: 0; margin: 0; }
+  .prev-next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: var(--section); border-top: 2px solid var(--ink); }
+  .prev-next a { display: grid; gap: 6px; padding: 20px 0; text-decoration: none; }
+  .prev-next strong { font-stretch: 115%; font-weight: 800; text-transform: uppercase; font-size: clamp(18px, 2vw, 24px); }
+  .prev-next .next { text-align: right; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } .meta { position: static; } }
+</style>

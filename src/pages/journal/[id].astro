@@ -1,0 +1,163 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PillarTag from '../../components/PillarTag.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import Gallery from '../../components/Gallery.astro';
+import TestBlock from '../../components/TestBlock.astro';
+import ReviewNote from '../../components/ReviewNote.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getPosts, postNumbers, relatedPosts, originLabels, type Post } from '../../lib/content';
+import { formatRange } from '../../lib/dates';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const posts = await getPosts();
+const numbers = postNumbers(posts);
+const related = relatedPosts(post, posts);
+const toc = headings.filter((h) => h.depth === 2);
+const isPdf = (u: string) => /\.pdf($|\?)/i.test(u);
+---
+<BaseLayout title={d.title} description={d.summary} type="article" image={d.cover?.src.src}>
+  <article class="container page article">
+    <header class="article__head">
+      <p class="label" data-reveal><a href={href('journal/')} class="back">← Journal</a> <span class="accent">№ {numbers.get(post.id)}</span></p>
+      <h1 class="display article__title">
+        <span class="reveal-line"><span>{d.title}</span></span>
+      </h1>
+      <p class="lead article__summary" data-reveal>{d.summary}</p>
+    </header>
+
+    <div class="article__layout">
+      <aside class="article__meta mono" aria-label="Post details">
+        <dl>
+          <div><dt>Date</dt><dd><time datetime={d.date.toISOString()}>{formatRange(d.date, d.endDate)}</time></dd></div>
+          <div><dt>Pillar</dt><dd class="tags">{d.pillars.map((p) => <PillarTag id={p} link />)}</dd></div>
+          {d.themes.length > 0 && <div><dt>Themes</dt><dd class="tags">{d.themes.map((t) => <a class="theme" href={href(`journal/?theme=${t.replace(/\s+/g, '_')}`)}>{t}</a>)}</dd></div>}
+          <div><dt>Status</dt><dd><StatusTag status={d.status} /></dd></div>
+          {d.milestone && <div><dt>Milestone</dt><dd>{d.milestone}</dd></div>}
+          <div><dt>Source</dt><dd>{originLabels[d.origin]}</dd></div>
+          {d.ai?.used && <div><dt>AI</dt><dd><a href={href('ai/')}>Used: {d.ai.tools.join(', ')}</a></dd></div>}
+        </dl>
+        {toc.length > 2 && (
+          <nav class="toc" aria-label="On this page">
+            <p>On this page</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+      </aside>
+
+      <div class="article__body">
+        <ReviewNote origin={d.origin} note={d.reviewNote} lang={d.lang} />
+        {d.cover && (
+          <figure class="article__cover" data-reveal>
+            <Image src={d.cover.src} alt={d.cover.alt} widths={[640, 1000, 1400]} sizes="(max-width: 900px) 100vw, 900px" loading="eager" />
+          </figure>
+        )}
+        <div class="prose">
+          <Content />
+        </div>
+
+        {d.test && <TestBlock test={d.test} />}
+
+        <Gallery items={d.gallery} />
+
+        {d.videos.length > 0 && (
+          <section class="block">
+            <h2 class="block__title mono">Videos</h2>
+            {d.videos.map((v) => (
+              /\.(mp4|webm)$/i.test(v.url)
+                ? <figure class="video"><video src={href(v.url)} controls preload="metadata"></video><figcaption class="mono small">{v.title}</figcaption></figure>
+                : <p><a href={v.url} rel="noopener" target="_blank">{v.title} ↗</a></p>
+            ))}
+          </section>
+        )}
+
+        {(d.evidence.length > 0 || d.documents.length > 0 || d.sources.length > 0) && (
+          <section class="block">
+            <h2 class="block__title mono">Evidence, documents &amp; sources</h2>
+            <ul class="links">
+              {d.evidence.map((e) => <li><span class="mono muted small">Evidence</span><a href={e.url} rel="noopener" target="_blank">{e.label} ↗</a></li>)}
+              {d.documents.map((e) => <li><span class="mono muted small">{isPdf(e.url) ? 'PDF' : 'Document'}</span><a href={href(e.url)}>{e.label}</a></li>)}
+              {d.sources.map((s) => <li><span class="mono muted small">Source</span>{s.url ? <a href={s.url} rel="noopener" target="_blank">{s.label} ↗</a> : s.label}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {d.ai && (
+          <section class="block ai-box">
+            <h2 class="block__title mono">AI transparency</h2>
+            {d.ai.used ? (
+              <p>AI was used for this post or the work it describes: <strong>{d.ai.tools.join(', ')}</strong>. {d.ai.note}</p>
+            ) : <p>No AI was used for this post.</p>}
+            <p class="mono small"><a href={href('ai/')}>How AI was used in this project →</a></p>
+          </section>
+        )}
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <section class="section" aria-labelledby="related-title">
+        <div class="section-title"><h2 id="related-title">Related</h2></div>
+        <ol class="list">{related.map((p) => <PostRow post={p} number={numbers.get(p.id)} compact />)}</ol>
+      </section>
+    )}
+
+    <nav class="prev-next" aria-label="More posts">
+      {older ? <a href={href(`journal/${older.id}/`)} class="prev-next__link"><span class="mono small">← Previous</span><span class="prev-next__title">{older.data.title}</span></a> : <span />}
+      {newer ? <a href={href(`journal/${newer.id}/`)} class="prev-next__link prev-next__link--next"><span class="mono small">Next →</span><span class="prev-next__title">{newer.data.title}</span></a> : <span />}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .back { text-decoration: none; margin-right: 12px; }
+  .article__title { font-size: var(--title-md); max-width: 18ch; }
+  .article__summary { margin: 24px 0 0; color: var(--muted); }
+  .article__head { margin-bottom: 48px; }
+  .article__layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: calc(var(--gap) * 2); align-items: start; }
+  .article__meta { position: sticky; top: 84px; font-size: var(--text-sm); border-top: 2px solid var(--ink); }
+  .article__meta dl { margin: 0; }
+  .article__meta dl > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .article__meta dt { color: var(--muted); font-size: var(--text-xs); margin-bottom: 4px; }
+  .article__meta dd { margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .theme { font-size: var(--text-xs); padding: 2px 8px; border: 1px solid var(--line); text-decoration: none; }
+  .theme:hover { border-color: var(--ink); }
+  .toc { margin-top: 20px; }
+  .toc p { margin: 0 0 6px; color: var(--muted); font-size: var(--text-xs); }
+  .toc ol { margin: 0; padding-left: 1.2em; }
+  .toc li { padding: 3px 0; }
+  .toc a { text-decoration: none; }
+  .article__cover { margin: 0 0 40px; border: 1px solid var(--ink); }
+  .article__cover :global(img) { width: 100%; height: auto; }
+  .block { margin-top: 48px; max-width: var(--read); }
+  .block__title { font-size: var(--text-sm); font-weight: 500; padding-top: 12px; border-top: 2px solid var(--ink); margin: 0 0 12px; }
+  .links { list-style: none; padding: 0; margin: 0; }
+  .links li { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .ai-box p { margin: 0 0 8px; }
+  .video { margin: 0 0 16px; }
+  .list { padding: 0; margin: 0; }
+  .prev-next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: var(--section); border-top: 2px solid var(--ink); }
+  .prev-next__link { display: grid; gap: 6px; padding: 20px 0; text-decoration: none; }
+  .prev-next__link--next { text-align: right; }
+  .prev-next__title { font-stretch: 115%; font-weight: 800; text-transform: uppercase; font-size: clamp(18px, 2vw, 26px); line-height: 1.05; }
+  .prev-next__link:hover .prev-next__title { color: var(--accent-text); }
+  @media (max-width: 960px) {
+    .article__layout { grid-template-columns: minmax(0, 1fr); }
+    .article__meta { position: static; }
+  }
+  @media (max-width: 560px) { .prev-next { grid-template-columns: 1fr; } .prev-next__link--next { text-align: left; } }
+</style>

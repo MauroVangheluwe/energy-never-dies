@@ -1,0 +1,80 @@
+---
+/**
+ * Generic filter bar. Works with any list whose items have `data-filter-item`
+ * and data attributes matching the group names (e.g. data-pillar="development").
+ * Options are passed in by the page, derived from the content itself.
+ *
+ * Within a group, options are combined with OR; groups are combined with AND.
+ * The state is kept in the URL (?pillar=development&theme=Testing) so filtered views can be shared.
+ */
+export interface FilterOption { value: string; label: string; count?: number }
+export interface FilterGroup { name: string; label: string; options: FilterOption[]; type?: 'chips' | 'select' }
+interface Props { target: string; groups: FilterGroup[]; search?: boolean; searchLabel?: string; total: number; noun?: string }
+const { target, groups, search = true, searchLabel = 'Search', total, noun = 'items' } = Astro.props;
+const visibleGroups = groups.filter((g) => g.options.length > 1);
+---
+<div class="filters" data-filters data-target={target} data-noun={noun} data-reveal>
+  {search && (
+    <div class="filters__search">
+      <label for={`${target}-search`} class="filters__label">{searchLabel}</label>
+      <input id={`${target}-search`} type="search" data-filter-search placeholder="Type to search…" autocomplete="off" />
+    </div>
+  )}
+  {visibleGroups.map((g) => (
+    g.type === 'select' ? (
+      <div class="filters__group">
+        <label class="filters__label" for={`${target}-${g.name}`}>{g.label}</label>
+        <select id={`${target}-${g.name}`} data-filter-select={g.name}>
+          <option value="">All</option>
+          {g.options.map((o) => <option value={o.value}>{o.label}{o.count !== undefined ? ` (${o.count})` : ''}</option>)}
+        </select>
+      </div>
+    ) : (
+      <fieldset class="filters__group">
+        <legend class="filters__label">{g.label}</legend>
+        <div class="filters__chips">
+          {g.options.map((o) => (
+            <button type="button" class="chip" aria-pressed="false" data-filter-group={g.name} data-value={o.value}>
+              {o.label}{o.count !== undefined && <span class="count">{o.count}</span>}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    )
+  ))}
+  <div class="filters__status">
+    <p class="filters__count" aria-live="polite" data-filter-count>{total} {noun}</p>
+    <button type="button" class="filters__reset" data-filter-reset hidden>Reset filters</button>
+  </div>
+</div>
+
+<script>
+  import { initFilters } from '../scripts/filters';
+  initFilters();
+</script>
+
+<style>
+  .filters {
+    display: grid; gap: 18px;
+    padding: 20px 0 24px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 0;
+  }
+  .filters__label { display: block; margin: 0 0 8px; padding: 0; font-family: var(--mono); font-size: var(--text-sm); color: var(--muted); }
+  .filters__group { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .filters__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters__search input, .filters select {
+    width: 100%; max-width: 560px;
+    font: inherit; font-size: var(--text-md);
+    padding: 12px 14px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink);
+  }
+  .filters select { max-width: 320px; font-family: var(--mono); font-size: var(--text-sm); }
+  .filters__search input:focus, .filters select:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .filters__status { display: flex; align-items: center; gap: 16px; }
+  .filters__count { margin: 0; font-family: var(--mono); font-size: var(--text-sm); }
+  .filters__reset {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font-family: var(--mono); font-size: var(--text-sm); text-decoration: underline; color: var(--accent-text);
+  }
+</style>

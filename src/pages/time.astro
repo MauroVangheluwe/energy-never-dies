@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Stat from '../components/Stat.astro';
+import PillarTag from '../components/PillarTag.astro';
+import { getTimeEntries } from '../lib/content';
+import { pillars } from '../config/taxonomy';
+import { formatDate, isoDay, weekKey } from '../lib/dates';
+import { href } from '../lib/url';
+
+/*
+ * Only real entries from src/content/time/entries.json are shown.
+ * Days without entries are shown as empty days, never as worked days.
+ */
+const entries = await getTimeEntries();
+const total = entries.reduce((s, e) => s + e.hours, 0);
+const fmt = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 2 });
+
+const perDay = new Map<string, number>();
+for (const e of entries) perDay.set(isoDay(e.date, true), (perDay.get(isoDay(e.date, true)) ?? 0) + e.hours);
+const days = [...perDay.keys()].sort();
+
+// Every calendar day between the first and last entry, so gaps are visible.
+const allDays: string[] = [];
+if (days.length) {
+  const d = new Date(`${days[0]}T00:00:00Z`);
+  const end = new Date(`${days[days.length - 1]}T00:00:00Z`);
+  while (d <= end) { allDays.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+}
+const maxDay = Math.max(1, ...perDay.values());
+
+const perWeek = new Map<string, { monday: string; hours: number }>();
+for (const [day, h] of perDay) {
+  const w = weekKey(day);
+  const cur = perWeek.get(w.key) ?? { monday: w.monday, hours: 0 };
+  cur.hours += h; perWeek.set(w.key, cur);
+}
+const weeks = [...perWeek.entries()].sort(([a], [b]) => a.localeCompare(b));
+const maxWeek = Math.max(1, ...weeks.map(([, w]) => w.hours));
+
+const perPillar = pillars.map((p) => ({ p, hours: entries.filter((e) => e.pillar === p.id).reduce((s, e) => s + e.hours, 0) }));
+const unassigned = entries.filter((e) => !e.pillar).reduce((s, e) => s + e.hours, 0);
+const avg = days.length ? total / days.length : 0;
+---
+<BaseLayout title="Time tracking" description="Hours spent on the Bachelor's thesis Energy Never Dies, per day, per week and per pillar.">
+  <div class="container page">
+    <PageHeader accent="Time" label="Registered hours only" title={'Time\ntracking'}>
+      <p>The briefing asks for an overview of the hours spent per day. Only hours I registered are shown. A day without an entry is not counted as a working day.</p>
+    </PageHeader>
+
+    {entries.length === 0 ? (
+      <section class="empty-state" data-reveal>
+        <p class="empty-state__big display">0 hours registered</p>
+        <p>There are no time entries yet. My Notion workspace did not contain a time tracking database, so no hours could be imported, and none were estimated or made up.</p>
+        <p class="mono small">Add an entry with <code>npm run new:time-entry</code>, or add it to <code>src/content/time/entries.json</code>. This page then shows the totals, hours per day, per week and per pillar automatically. See the README.</p>
+      </section>
+    ) : (
+      <>
+        <div class="stats">
+          <Stat value={fmt(total)} label="Total hours" note={`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`} />
+          <Stat value={days.length} label="Days with entries" note={`${formatDate(new Date(days[0]), {}, true)} – ${formatDate(new Date(days[days.length - 1]), {}, true)}`} />
+          <Stat value={fmt(avg)} label="Average per day" note="On days with entries" />
+          <Stat value={weeks.length} label="Weeks" />
+        </div>
+
+        <section class="section" aria-labelledby="day-title">
+          <SectionTitle title="Hours per day" id="day-title" meta={`max ${fmt(maxDay)} h`} />
+          <div class="day-chart" role="img" aria-label="Bar chart of hours per day. The table below lists the same data.">
+            {allDays.map((d) => {
+              const h = perDay.get(d) ?? 0;
+              return (
+                <div class="day-chart__col" title={`${d}: ${fmt(h)} h`}>
+                  <span class="day-chart__bar" style={`--h:${h / maxDay}`} data-bar="y"></span>
+                  <span class="day-chart__label mono">{d.slice(8)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="week-title">
+          <SectionTitle title="Hours per week" id="week-title" />
+          <ul class="hbars">
+            {weeks.map(([key, w]) => (
+              <li>
+                <span class="mono small">{key} · week of {formatDate(new Date(w.monday), { year: undefined }, true)}</span>
+                <span class="hbars__track"><span class="hbars__bar" style={`--w:${w.hours / maxWeek}`} data-bar="x"></span></span>
+                <span class="mono">{fmt(w.hours)} h</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="section" aria-labelledby="pillar-title">
+          <SectionTitle title="Hours per pillar" id="pillar-title" />
+          <ul class="hbars">
+            {perPillar.map(({ p, hours }) => (
+              <li>
+                <span><PillarTag id={p.id} /></span>
+                <span class="hbars__track"><span class="hbars__bar" style={`--w:${total ? hours / total : 0}; background: var(--pillar-${p.id})`} data-bar="x"></span></span>
+                <span class="mono">{fmt(hours)} h</span>
+              </li>
+            ))}
+            {unassigned > 0 && (
+              <li><span class="mono small">No pillar</span><span class="hbars__track"><span class="hbars__bar" style={`--w:${unassigned / total}; background: var(--muted)`} data-bar="x"></span></span><span class="mono">{fmt(unassigned)} h</span></li>
+            )}
+          </ul>
+        </section>
+
+        <section class="section" aria-labelledby="entries-title">
+          <SectionTitle title="All entries" id="entries-title" meta={`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`} />
+          <div class="table-wrap">
+            <table class="table entries">
+              <thead><tr><th>Date</th><th>Hours</th><th>Pillar</th><th>Task</th><th>Notes</th></tr></thead>
+              <tbody>
+                {entries.map((e) => (
+                  <tr>
+                    <td class="mono">{formatDate(e.date, { weekday: 'short' }, true)}</td>
+                    <td class="mono">{fmt(e.hours)}</td>
+                    <td>{e.pillar ? <PillarTag id={e.pillar} /> : '—'}</td>
+                    <td>{e.post ? <a href={href(`journal/${e.post}/`)}>{e.task}</a> : e.task}</td>
+                    <td class="muted">{e.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .empty-state { border-top: 2px solid var(--ink); padding-top: 24px; max-width: 860px; }
+  .empty-state__big { font-size: var(--title-md); margin: 0 0 18px; color: var(--line); -webkit-text-stroke: 1px var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .day-chart { display: flex; align-items: flex-end; gap: 3px; height: 240px; margin-top: 16px; overflow-x: auto; border-bottom: 1px solid var(--ink); }
+  .day-chart__col { flex: 1 0 14px; max-width: 56px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+  .day-chart__bar { display: block; height: calc(var(--h) * (100% - 18px)); background: var(--ink); min-height: 0; }
+  .day-chart__col:hover .day-chart__bar { background: var(--accent); }
+  .day-chart__label { font-size: 10px; text-align: center; color: var(--muted); height: 18px; line-height: 18px; }
+  .hbars { list-style: none; padding: 0; margin: 12px 0 0; }
+  .hbars li { display: grid; grid-template-columns: 260px 1fr 80px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .hbars li > span:last-child { text-align: right; }
+  .hbars__track { height: 14px; background: var(--surface-2); }
+  .hbars__bar { display: block; height: 100%; width: calc(var(--w) * 100%); background: var(--ink); }
+  .entries td:nth-child(2) { text-align: right; padding-right: 24px; }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .hbars li { grid-template-columns: 1fr 70px; }
+    .hbars__track { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

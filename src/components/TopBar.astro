@@ -1,0 +1,92 @@
+---
+import { nav, site } from '../config/site';
+import { href, isActive } from '../lib/url';
+const path = Astro.url.pathname;
+---
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href={href('')}>
+      <span class="accent">●</span> {site.title}
+    </a>
+    <button class="topbar__toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="topbar__toggle-label">Menu</span>
+    </button>
+    <nav id="site-nav" class="topbar__nav" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={href(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <span class="topbar__meta">Bachelor’s thesis · {site.student}</span>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.topbar__toggle');
+  const nav = document.getElementById('site-nav');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('is-open', !open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      toggle.setAttribute('aria-expanded', 'false');
+      nav?.classList.remove('is-open');
+      toggle.focus();
+    }
+  });
+</script>
+
+<style>
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--mono);
+    font-size: var(--text-sm);
+    view-transition-name: topbar;
+  }
+  .topbar__inner {
+    max-width: var(--max); margin: 0 auto;
+    padding: 14px var(--pad);
+    display: flex; align-items: center; gap: 24px;
+  }
+  .topbar__brand { text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .topbar__nav { margin-left: auto; }
+  .topbar__nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
+  .topbar__nav a { text-decoration: none; position: relative; }
+  .topbar__nav a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px;
+    background: var(--accent); transform: scaleX(0); transform-origin: left;
+    transition: transform var(--fast) var(--ease);
+  }
+  .topbar__nav a:hover::after, .topbar__nav a[aria-current='page']::after { transform: scaleX(1); }
+  .topbar__nav a[aria-current='page'] { color: var(--accent-text); }
+  .topbar__meta { color: var(--muted); white-space: nowrap; }
+  .topbar__toggle { display: none; }
+
+  @media (max-width: 1180px) { .topbar__meta { display: none; } }
+  @media (max-width: 860px) {
+    .topbar__toggle {
+      display: inline-flex; margin-left: auto;
+      background: none; border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer;
+      font-family: var(--mono); font-size: var(--text-sm);
+    }
+    .topbar__toggle[aria-expanded='true'] { background: var(--ink); color: #fff; }
+    .topbar__nav {
+      display: none;
+      position: absolute; left: 0; right: 0; top: 100%;
+      background: var(--bg); border-bottom: 1px solid var(--ink);
+    }
+    .topbar__nav.is-open { display: block; }
+    .topbar__nav ul { flex-direction: column; gap: 0; padding: 0 var(--pad) 12px; }
+    .topbar__nav li { border-top: 1px solid var(--line); }
+    .topbar__nav a { display: block; padding: 12px 0; font-size: var(--text-md); }
+    .topbar__nav a::after { display: none; }
+  }
+</style>

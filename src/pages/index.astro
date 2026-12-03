@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import PostRow from '../components/PostRow.astro';
+import EventRow from '../components/EventRow.astro';
+import Stat from '../components/Stat.astro';
+import { site } from '../config/site';
+import { pillars } from '../config/taxonomy';
+import { href } from '../lib/url';
+import { getPosts, getMeetings, getAgenda, getTimeEntries, getLabTests, getAiEntries, postNumbers } from '../lib/content';
+import { formatDate } from '../lib/dates';
+
+const posts = await getPosts();
+const numbers = postNumbers(posts);
+const meetings = await getMeetings();
+const agenda = await getAgenda();
+const time = await getTimeEntries();
+const lab = await getLabTests();
+const ai = await getAiEntries();
+
+const hours = time.reduce((s, e) => s + e.hours, 0);
+const done = agenda.filter((a) => a.data.status === 'Done').length;
+const meetingsDone = meetings.filter((m) => m.data.status === 'Done').length;
+// Most recent item in the journal is the best real indicator of what is going on now.
+const latest = posts[0];
+// The "current phase" is the next milestone in the agenda (decided in the browser, see time-state.ts).
+const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert Desk'].includes(a.data.type));
+---
+<BaseLayout>
+  <div class="container page">
+    <PageHeader accent="Bachelor’s thesis" label={`DEVINE, Howest · ${site.academicYear}`} title={'Energy\nnever dies'} size="xl">
+      <p>An immersive audiovisual installation that brings energy back into the industrial environment of Transfo in Zwevegem, through sound, light, movement and projection. This blog documents the whole process: research, design, development, feedback, planning and the use of AI.</p>
+    </PageHeader>
+
+    <dl class="facts mono" data-reveal>
+      <div><dt>Student</dt><dd>{site.student}</dd></div>
+      <div><dt>Client</dt><dd>{site.client}</dd></div>
+      <div><dt>Coach</dt><dd>{site.coach}</dd></div>
+      <div><dt>Team</dt><dd>{site.team} — all three pillars</dd></div>
+      <div><dt>Event</dt><dd>{formatDate(new Date(site.event.date))} · <span data-countdown={site.event.date}>—</span></dd></div>
+      <div><dt>Jury</dt><dd>{formatDate(new Date(site.jury.date))} · <span data-countdown={site.jury.date}>—</span></dd></div>
+    </dl>
+
+    <section class="section now" aria-labelledby="now-title">
+      <SectionTitle title="Now" id="now-title" meta="Based on the project agenda" />
+      <div class="now__grid">
+        <div>
+          <h3 class="now__label mono">Next up</h3>
+          <ul class="now__list" data-upcoming-list data-limit="4">
+            {milestones.map((item) => <EventRow item={item} compact />)}
+          </ul>
+          <p class="empty" data-upcoming-empty hidden>No upcoming items in the agenda.</p>
+          <a class="more mono" href={href('planning/')}>Full planning →</a>
+        </div>
+        <div class="now__progress">
+          <h3 class="now__label mono">Progress</h3>
+          <div class="progress" data-progress-from={site.start} data-progress-to={site.jury.date}>
+            <div class="progress__bar"><span></span></div>
+            <p class="progress__text mono"><strong data-progress-text>—</strong> of the time between the project choice (27 Oct) and the jury (17 Dec) has passed.</p>
+          </div>
+          <ul class="now__facts mono">
+            <li><strong>{done}</strong> of {agenda.length} agenda items marked “Done” in Notion</li>
+            <li><strong>{meetingsDone}</strong> meetings and feedback sessions done</li>
+            <li><strong>{posts.length}</strong> journal posts, latest: <a href={href(`journal/${latest.id}/`)}>{latest.data.title}</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pillars-title">
+      <SectionTitle title="Three pillars" id="pillars-title" meta="Individual project: one student, all three pillars" />
+      <ol class="pillar-list">
+        {pillars.map((p) => {
+          const n = posts.filter((x) => x.data.pillars.includes(p.id)).length;
+          const m = meetings.filter((x) => x.data.pillars.includes(p.id)).length;
+          return (
+            <li data-reveal>
+              <a href={href(`pillars/${p.id}/`)} class="pillar-row">
+                <span class="pillar-row__number">{p.number}</span>
+                <span>
+                  <span class="pillar-row__title">{p.label}</span>
+                  <span class="pillar-row__meta mono">{n} posts · {m} feedback sessions</span>
+                </span>
+                <span class="pillar-row__text">{p.description}</span>
+                <span class="pillar-row__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="latest-title">
+      <SectionTitle title="Latest from the journal" id="latest-title">
+        <a class="more mono" href={href('journal/')}>All {posts.length} posts →</a>
+      </SectionTitle>
+      <ol class="post-list">
+        {posts.slice(0, 4).map((p) => <PostRow post={p} number={numbers.get(p.id)} />)}
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="stats-title">
+      <SectionTitle title="In numbers" id="stats-title" meta="Counted from the documentation" />
+      <div class="stats">
+        <Stat value={posts.length} label="Journal posts" href={href('journal/')} />
+        <Stat value={meetings.length} label="Meetings & feedback" href={href('meetings/')} />
+        <Stat value={agenda.length} label="Agenda items" href={href('planning/')} />
+        <Stat value={hours ? hours.toLocaleString('en-GB') : '—'} label="Hours registered" note={hours ? `${time.length} entries` : 'No hours registered yet'} href={href('time/')} />
+        <Stat value={lab.length} label="Lab tests" note="Simulation only, see evidence levels" href={href('lab/')} />
+        <Stat value={ai.length} label="AI usage entries" href={href('ai/')} />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="docs-title">
+      <SectionTitle title="Documentation" id="docs-title" />
+      <ul class="doc-links">
+        <li data-reveal><a href={href('about/')}><span>About the project</span><span class="mono muted">Briefing, client, concept, responsibilities</span></a></li>
+        <li data-reveal><a href={href('meetings/')}><span>Meetings &amp; feedback</span><span class="mono muted">Client, coach, expert desks, site visit</span></a></li>
+        <li data-reveal><a href={href('planning/')}><span>Planning</span><span class="mono muted">Deadlines, milestones, calendar</span></a></li>
+        <li data-reveal><a href={href('time/')}><span>Time tracking</span><span class="mono muted">Hours per day and per week</span></a></li>
+        <li data-reveal><a href={href('ai/')}><span>AI usage &amp; transparency</span><span class="mono muted">Tools, purposes, limitations</span></a></li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .facts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap);
+    margin: 0; font-size: var(--text-sm);
+    border-top: 1px solid var(--ink);
+  }
+  .facts div { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .now__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: calc(var(--gap) * 2); }
+  .now__label { font-size: var(--text-sm); font-weight: 500; color: var(--muted); margin: 18px 0 4px; }
+  .now__list { margin: 0; padding: 0; }
+  .more { display: inline-block; margin-top: 16px; font-size: var(--text-sm); }
+  .progress__bar { height: 14px; border: 1px solid var(--ink); margin-top: 18px; }
+  .progress__bar span {
+    display: block; height: 100%; background: var(--accent);
+    width: calc(var(--progress, 0) * 100%); transition: width 1.2s var(--ease);
+  }
+  .progress__text { font-size: var(--text-sm); margin: 10px 0 0; }
+  .now__facts { list-style: none; padding: 0; margin: 24px 0 0; font-size: var(--text-sm); }
+  .now__facts li { padding: 10px 0; border-top: 1px solid var(--line); }
+
+  .pillar-list { list-style: none; padding: 0; margin: 0; }
+  .pillar-row {
+    display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.2fr) 40px; gap: var(--gap);
+    align-items: center; padding: 26px 0; border-bottom: 1px solid var(--ink);
+    text-decoration: none; transition: padding var(--fast) ease;
+  }
+  .pillar-row:hover { padding-left: 16px; color: inherit; }
+  .pillar-row:hover .pillar-row__number, .pillar-row:hover .pillar-row__arrow { color: var(--accent); }
+  .pillar-row__number { font-stretch: 125%; font-weight: 900; font-size: clamp(44px, 5vw, 72px); line-height: 1; transition: color var(--fast) ease; }
+  .pillar-row__title { display: block; font-stretch: 115%; font-weight: 800; font-size: clamp(24px, 2.6vw, 36px); line-height: 1; text-transform: uppercase; }
+  .pillar-row__meta { display: block; margin-top: 8px; font-size: var(--text-sm); }
+  .pillar-row__text { color: var(--muted); font-size: var(--text-md); }
+  .pillar-row__arrow { font-size: 32px; text-align: right; transition: color var(--fast) ease; }
+
+  .post-list { padding: 0; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); margin-top: 18px; }
+
+  .doc-links { list-style: none; padding: 0; margin: 0; }
+  .doc-links a {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none;
+    font-weight: 800; text-transform: uppercase; font-size: var(--text-md);
+    transition: padding var(--fast) ease;
+  }
+  .doc-links a:hover { padding-left: 12px; }
+  .doc-links .mono { text-transform: none; font-weight: 400; font-size: var(--text-sm); }
+
+  @media (max-width: 1100px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .now__grid { grid-template-columns: 1fr; }
+    .pillar-row { grid-template-columns: 64px minmax(0, 1fr) 28px; }
+    .pillar-row__text { grid-column: 2; grid-row: 2; }
+  }
+  @media (max-width: 560px) {
+    .facts { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>

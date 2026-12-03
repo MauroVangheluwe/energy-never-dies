@@ -1,0 +1,37 @@
+{
+  "name": "energy-never-dies-process-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Process blog for the Bachelor's thesis Energy Never Dies (Mauro Vangheluwe, DEVINE Howest).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate": "astro check && astro build",
+    "import:notion": "node scripts/import-notion.mjs",
+    "import:lab": "node scripts/import-lab.mjs",
+    "new:post": "node scripts/new.mjs post",
+    "new:test": "node scripts/new.mjs test",
+    "new:meeting": "node scripts/new.mjs meeting",
+    "new:event": "node scripts/new.mjs event",
+    "new:time-entry": "node scripts/new.mjs time",
+    "new:ai": "node scripts/new.mjs ai",
+    "publish": "node scripts/publish.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
+  }
+}

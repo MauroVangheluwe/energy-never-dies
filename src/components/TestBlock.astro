@@ -1,0 +1,70 @@
+---
+/** Structured block for technical tests (research question, setup, iterations, measurements, ...). */
+import type { Post } from '../lib/content';
+type Test = NonNullable<Post['data']['test']>;
+interface Props { test: Test }
+const { test: t } = Astro.props;
+const levels = ['Concept described', 'Code written', 'Execution verified', 'Tested with simulation', 'Tested on real hardware', 'Tested in the installation'];
+---
+<section class="test" aria-labelledby="test-title">
+  <header class="test__head">
+    <p class="mono small">Technical test {t.id}</p>
+    <h2 id="test-title" class="test__question">{t.question}</h2>
+    {t.evidenceLevel && (
+      <div class="test__level mono small">
+        <span class="test__meter" aria-hidden="true">{levels.map((_, i) => <span class:list={{ on: i < t.evidenceLevel! }} />)}</span>
+        Evidence level {t.evidenceLevel}/6 — {levels[t.evidenceLevel - 1]}
+      </div>
+    )}
+  </header>
+  <dl class="test__grid">
+    {t.objective && <div><dt>Objective</dt><dd>{t.objective}</dd></div>}
+    {t.hypothesis && <div><dt>Hypothesis</dt><dd>{t.hypothesis}</dd></div>}
+    {t.equipment.length > 0 && <div><dt>Equipment</dt><dd><ul>{t.equipment.map((e) => <li>{e}</li>)}</ul></dd></div>}
+    {t.setup && <div><dt>Setup</dt><dd>{t.setup}</dd></div>}
+    {t.procedure.length > 0 && <div class="wide"><dt>Procedure</dt><dd><ol>{t.procedure.map((s) => <li>{s}</li>)}</ol></dd></div>}
+    {t.iterations.length > 0 && (
+      <div class="wide"><dt>Iterations</dt><dd>
+        <ol class="test__iterations">{t.iterations.map((it) => <li><strong>{it.label}</strong><span>{it.notes}</span></li>)}</ol>
+      </dd></div>
+    )}
+    {t.settings.length > 0 && (
+      <div class="wide"><dt>Settings</dt><dd><table class="table"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>{t.settings.map((s) => <tr><td>{s.name}</td><td class="mono">{s.value}</td></tr>)}</tbody></table></dd></div>
+    )}
+    {t.measurements.length > 0 && (
+      <div class="wide"><dt>Measurements</dt><dd><table class="table"><thead><tr><th>Measured</th><th>Value</th><th>Note</th></tr></thead><tbody>{t.measurements.map((m) => <tr><td>{m.name}</td><td class="mono">{m.value}</td><td class="muted">{m.note}</td></tr>)}</tbody></table></dd></div>
+    )}
+    {t.data.length > 0 && <div><dt>Data</dt><dd><ul>{t.data.map((d) => <li><a href={d.url}>{d.label}</a></li>)}</ul></dd></div>}
+    {t.results && <div class="wide"><dt>Results</dt><dd>{t.results}</dd></div>}
+    {t.conclusion && <div class="wide highlight"><dt>Conclusion</dt><dd>{t.conclusion}</dd></div>}
+    {t.limitations && <div><dt>Limitations</dt><dd>{t.limitations}</dd></div>}
+    {t.nextSteps && <div><dt>Next steps</dt><dd>{t.nextSteps}</dd></div>}
+  </dl>
+</section>
+
+<style>
+  .test { margin: 48px 0; border: 1px solid var(--ink); }
+  .test__head { padding: 20px 24px; border-bottom: 1px solid var(--ink); background: var(--surface-2); }
+  .test__head p { margin: 0 0 8px; }
+  .test__question { font-stretch: 110%; font-weight: 800; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; }
+  .test__level { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .test__meter { display: inline-flex; gap: 3px; }
+  .test__meter span { width: 14px; height: 14px; border: 1px solid var(--ink); }
+  .test__meter span.on { background: var(--accent); border-color: var(--accent); }
+  .test__grid { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+  .test__grid > div { padding: 18px 24px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .test__grid > div:not(.wide):nth-child(odd) { border-right: 1px solid var(--line); }
+  .test__grid .wide { grid-column: 1 / -1; border-right: 0 !important; }
+  .test__grid .highlight { background: var(--accent-soft); }
+  dt { font-family: var(--mono); font-size: var(--text-sm); color: var(--muted); margin-bottom: 6px; }
+  dd { margin: 0; font-size: var(--text-md); }
+  dd ul, dd ol { margin: 0; padding-left: 1.2em; }
+  .test__iterations { list-style: none; padding: 0 !important; }
+  .test__iterations li { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .test__iterations li:first-child { border-top: 0; }
+  @media (max-width: 720px) {
+    .test__grid { grid-template-columns: 1fr; }
+    .test__grid > div { border-right: 0 !important; }
+    .test__iterations li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

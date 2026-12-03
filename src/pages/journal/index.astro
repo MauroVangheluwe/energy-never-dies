@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostRow from '../../components/PostRow.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { getPosts, postNumbers, themeOptions } from '../../lib/content';
+import { pillars, postStatuses } from '../../config/taxonomy';
+import { monthKey, monthLabel } from '../../lib/dates';
+
+const posts = await getPosts();
+const numbers = postNumbers(posts);
+const count = (fn: (p: (typeof posts)[number]) => boolean) => posts.filter(fn).length;
+
+const months = [...new Set(posts.map((p) => monthKey(p.data.date)))].sort();
+const statuses = postStatuses.filter((s) => s !== 'Draft' && posts.some((p) => p.data.status === s));
+
+const groups = [
+  { name: 'pillar', label: 'Pillar', options: pillars.map((p) => ({ value: p.id, label: p.label, count: count((x) => x.data.pillars.includes(p.id)) })).filter((o) => o.count > 0) },
+  { name: 'theme', label: 'Theme', options: themeOptions(posts).map((t) => ({ value: t.replace(/\s+/g, '_'), label: t, count: count((x) => x.data.themes.includes(t)) })) },
+  { name: 'status', label: 'Status', options: statuses.map((s) => ({ value: s.replace(/\s+/g, '_'), label: s, count: count((x) => x.data.status === s) })) },
+  { name: 'month', label: 'Month', type: 'select' as const, options: months.map((m) => ({ value: m, label: monthLabel(m), count: count((x) => monthKey(x.data.date) === m) })) },
+];
+---
+<BaseLayout title="Process journal" description="Chronological process journal of the Bachelor's thesis Energy Never Dies: research, concept, prototypes, tests and reflections.">
+  <div class="container page">
+    <PageHeader accent="Journal" label={`${posts.length} posts, newest first`} title={'Process\njournal'}>
+      <p>Research, design, development and the decisions behind them. Filter by pillar, theme, status or month, or search in titles and summaries.</p>
+    </PageHeader>
+    <FilterBar target="journal-list" groups={groups} total={posts.length} noun="posts" searchLabel="Search the journal" />
+    <ol id="journal-list" class="list">
+      {posts.map((p) => <PostRow post={p} number={numbers.get(p.id)} />)}
+    </ol>
+    <p class="empty" data-filter-empty="journal-list" hidden>No posts match these filters.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .list { padding: 0; margin: 0; }
+</style>

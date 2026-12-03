@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { pillars } from '../../config/taxonomy';
+import { getPosts, getMeetings, getAgenda } from '../../lib/content';
+import { href } from '../../lib/url';
+const posts = await getPosts();
+const meetings = await getMeetings();
+const agenda = await getAgenda();
+---
+<BaseLayout title="Pillars" description="The three pillars of the Bachelor's thesis: Experience Design (UX research), Visual Design and Development.">
+  <div class="container page">
+    <PageHeader accent="Pillars" label="UX · Design · Dev" title={'Three\npillars'}>
+      <p>The school briefing asks for research and process documentation for each pillar. This is an individual project, so I am responsible for all three. Each page collects the posts, feedback and planning of one discipline.</p>
+    </PageHeader>
+    <ol class="cards">
+      {pillars.map((p) => (
+        <li data-reveal>
+          <a href={href(`pillars/${p.id}/`)} class="card" style={`--c: var(--pillar-${p.id})`}>
+            <span class="card__number">{p.number}</span>
+            <span class="card__title">{p.label}</span>
+            <span class="card__text">{p.description}</span>
+            <span class="card__counts mono">
+              <span>{posts.filter((x) => x.data.pillars.includes(p.id)).length} posts</span>
+              <span>{meetings.filter((x) => x.data.pillars.includes(p.id)).length} feedback</span>
+              <span>{agenda.filter((x) => x.data.pillars.includes(p.id)).length} agenda</span>
+            </span>
+            <span class="card__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>
+<style>
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .card {
+    position: relative; display: grid; gap: 14px; align-content: start; height: 100%;
+    padding: 22px 22px 28px; border: 1px solid var(--ink); text-decoration: none;
+    transition: background var(--fast) ease, color var(--fast) ease;
+  }
+  .card::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 6px; background: var(--c); }
+  .card:hover { background: var(--ink); color: #fff; }
+  .card:hover .card__text, .card:hover .card__counts { color: #d8d6d1; }
+  .card__number { font-stretch: 125%; font-weight: 900; font-size: 72px; line-height: 1; margin-top: 8px; }
+  .card__title { font-stretch: 115%; font-weight: 800; font-size: clamp(24px, 2.4vw, 32px); line-height: 1; text-transform: uppercase; }
+  .card__text { color: var(--muted); font-size: var(--text-md); }
+  .card__counts { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--text-sm); color: var(--muted); }
+  .card__arrow { position: absolute; right: 22px; top: 26px; font-size: 32px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+</style>
