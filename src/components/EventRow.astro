@@ -16,6 +16,7 @@ const mon = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: d.allDa
 ---
 <li
   class:list={['event', { 'event--compact': compact }]}
+  data-edit-file={item.filePath}
   data-when={when}
   data-until={until}
   data-filter-item

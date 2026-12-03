@@ -14,6 +14,7 @@ const empty = !meeting.body?.trim();
 ---
 <li
   class="meeting"
+  data-edit-file={meeting.filePath}
   data-filter-item
   data-type={slug(d.type)}
   data-pillar={d.pillars.join(' ') || 'none'}

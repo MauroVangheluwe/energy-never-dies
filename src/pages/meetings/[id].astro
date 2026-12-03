@@ -23,11 +23,11 @@ const numbers = postNumbers(posts);
 const related = d.related.map((id) => posts.find((p) => p.id === id)).filter((p) => p !== undefined);
 const hasBody = Boolean(meeting.body?.trim());
 ---
-<BaseLayout title={`${d.title} (${formatDate(d.date)})`} description={`${d.type} — ${formatDate(d.date)}${d.participants.length ? ` with ${d.participants.join(' & ')}` : ''}.`} type="article">
+<BaseLayout title={`${d.title} (${formatDate(d.date)})`} description={`${d.type} — ${formatDate(d.date)}${d.participants.length ? ` with ${d.participants.join(' & ')}` : ''}.`} type="article" editFile={meeting.filePath} editCollection="meetings">
   <article class="container page">
     <header class="head">
       <p class="label" data-reveal><a href={href('meetings/')} class="back">← Meetings</a> <span class="accent">{d.type}</span></p>
-      <h1 class="display title"><span class="reveal-line"><span>{d.title}</span></span></h1>
+      <h1 class="display title"><span class="reveal-line"><span data-edit="title">{d.title}</span></span></h1>
     </header>
     <div class="layout">
       <aside class="meta mono" aria-label="Meeting details">
@@ -41,7 +41,8 @@ const hasBody = Boolean(meeting.body?.trim());
       </aside>
       <div>
         <ReviewNote origin={d.origin} note={d.reviewNote} lang={d.lang} />
-        {hasBody ? <div class="prose" lang={d.lang}><Content /></div> : <p class="empty">No notes were recorded for this session.</p>}
+        <div class="prose" lang={d.lang} data-edit="body" hidden={!hasBody}><Content /></div>
+        {!hasBody && <p class="empty" data-edit-empty>No notes were recorded for this session.</p>}
         <Gallery items={d.gallery} title="Photos" />
       </div>
     </div>

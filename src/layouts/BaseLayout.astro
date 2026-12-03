@@ -12,10 +12,13 @@ import { href } from '../lib/url';
 interface Props {
   title?: string;
   description?: string;
+  /** Source file of the entry shown on this page (used by the edit mode). */
+  editFile?: string;
+  editCollection?: 'journal' | 'meetings' | 'agenda';
   image?: string;
   type?: 'website' | 'article';
 }
-const { title, description = site.description, image, type = 'website' } = Astro.props;
+const { title, description = site.description, image, type = 'website', editFile, editCollection } = Astro.props;
 const fullTitle = title ? `${title} — ${site.title}` : `${site.title} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? href('og.png'), Astro.site);
@@ -61,7 +64,7 @@ const ogImage = new URL(image ?? href('og.png'), Astro.site);
       }
     </script>
   </head>
-  <body>
+  <body data-edit-file={editFile} data-edit-collection={editCollection}>
     <a class="skip-link" href="#main">Skip to content</a>
     <TopBar />
     <main id="main" tabindex="-1">
@@ -71,6 +74,17 @@ const ogImage = new URL(image ?? href('og.png'), Astro.site);
     <script>
       import '../scripts/motion';
       import '../scripts/time-state';
+
+      // Hidden edit mode: add ?edit to a URL to turn it on in this browser, ?edit=off to turn it off.
+      // The editor code is only downloaded when the mode is on.
+      const params = new URLSearchParams(location.search);
+      if (params.has('edit')) {
+        if (params.get('edit') === 'off') localStorage.removeItem('end-edit');
+        else localStorage.setItem('end-edit', '1');
+        params.delete('edit');
+        history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '') + location.hash);
+      }
+      if (localStorage.getItem('end-edit')) import('../scripts/edit/editor');
     </script>
   </body>
 </html>

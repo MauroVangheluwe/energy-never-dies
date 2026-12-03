@@ -30,14 +30,14 @@ const related = relatedPosts(post, posts);
 const toc = headings.filter((h) => h.depth === 2);
 const isPdf = (u: string) => /\.pdf($|\?)/i.test(u);
 ---
-<BaseLayout title={d.title} description={d.summary} type="article" image={d.cover?.src.src}>
+<BaseLayout title={d.title} description={d.summary} type="article" image={d.cover?.src.src} editFile={post.filePath} editCollection="journal">
   <article class="container page article">
     <header class="article__head">
       <p class="label" data-reveal><a href={href('journal/')} class="back">← Journal</a> <span class="accent">№ {numbers.get(post.id)}</span></p>
       <h1 class="display article__title">
-        <span class="reveal-line"><span>{d.title}</span></span>
+        <span class="reveal-line"><span data-edit="title">{d.title}</span></span>
       </h1>
-      <p class="lead article__summary" data-reveal>{d.summary}</p>
+      <p class="lead article__summary" data-reveal data-edit="summary">{d.summary}</p>
     </header>
 
     <div class="article__layout">
@@ -61,11 +61,11 @@ const isPdf = (u: string) => /\.pdf($|\?)/i.test(u);
       <div class="article__body">
         <ReviewNote origin={d.origin} note={d.reviewNote} lang={d.lang} />
         {d.cover && (
-          <figure class="article__cover" data-reveal>
+          <figure class="article__cover" data-reveal data-edit="cover">
             <Image src={d.cover.src} alt={d.cover.alt} widths={[640, 1000, 1400]} sizes="(max-width: 900px) 100vw, 900px" loading="eager" />
           </figure>
         )}
-        <div class="prose">
+        <div class="prose" data-edit="body">
           <Content />
         </div>
 

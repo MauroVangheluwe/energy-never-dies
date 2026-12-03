@@ -18,6 +18,7 @@ const search = [d.title, d.summary, ...d.themes, ...d.pillars, d.milestone ?? ''
 ---
 <li
   class:list={['post-row', { 'post-row--compact': compact }]}
+  data-edit-file={post.filePath}
   data-filter-item
   data-pillar={d.pillars.join(' ')}
   data-theme={d.themes.map((t) => t.replace(/\s+/g, '_')).join(' ')}

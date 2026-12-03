@@ -15,7 +15,7 @@ Built with [Astro](https://astro.build), Markdown content collections, plain CSS
 2. [How the project is structured](#how-the-project-is-structured)
 3. [Adding content](#adding-content)
    - [A blog post](#a-blog-post) · [A technical test](#a-technical-test) · [A meeting](#a-meeting-or-feedback-session) · [Working hours](#working-hours) · [Planning items](#planning-items) · [AI usage](#ai-usage) · [Images and videos](#images-and-videos) · [Documents](#documents) · [Tags and categories](#tags-themes-and-categories)
-4. [Editing in the browser (/admin)](#editing-in-the-browser-admin)
+4. [Editing on the site itself](#editing-on-the-site-itself-edit-mode) · [Editing in /admin](#editing-in-the-browser-admin)
 5. [Importing Notion content](#importing-notion-content) · [Updating the technical lab](#updating-the-technical-lab)
 6. [Previewing](#previewing)
 7. [Publishing](#publishing)
@@ -226,6 +226,20 @@ Check documents for personal data (names, phone numbers, addresses) before you p
 Filters are never hardcoded in pages: they are derived from the content.
 
 ---
+
+## Editing on the site itself (edit mode)
+
+Add `?edit` to any page URL, for example `https://maurovangheluwe.github.io/energy-never-dies/?edit`. Edit mode stays on in that browser until you choose *⋯ › Bewerkmodus uit* (or open a URL with `?edit=off`). Visitors never download the editor code.
+
+- **Text:** click a title, summary or text on a post or meeting page and type. Select text for bold, headings, lists, quotes and links.
+- **Photos:** add, replace or remove the cover photo and gallery photos right on the page. Photos are resized to max. 2000 px.
+- **Gegevens:** all fields of the page (date, status, pillars, themes, links, …).
+- **+ Nieuw:** a new post (starts as Draft), meeting or agenda item. **✎ / ×** on rows in lists and the agenda edit or delete them.
+- **↶ Ongedaan:** go back one step. *⋯ › Alles terugzetten* drops all unsaved changes.
+- **Opslaan:** writes everything as one commit on `main`; the site is live 1–2 minutes later. Needs a GitHub token (asked the first time, kept only in that browser; same token as for /admin).
+- **Kopieer:** puts a readable list of all changes on the clipboard, to paste in a chat.
+
+Unsaved changes are kept in the browser (localStorage, photos in IndexedDB), so you can move between pages before saving. The code is in `src/scripts/edit/`.
 
 ## Editing in the browser (/admin)
 
