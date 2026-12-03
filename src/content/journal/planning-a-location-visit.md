@@ -13,9 +13,6 @@ summary: Preparing a site visit to explore the space, technical possibilities an
 lang: en
 origin: notion
 evidence: []
-cover:
-  src: ../../assets/media/visit-on-site/interior-wide.jpg
-  alt: Wide view of the inside of the building under the tower at Transfo, photographed during the site visit of 12 November.
 notion:
   id: 41427d38724f80a39349cd13afd1c1be
   source: Process Journal

@@ -13,9 +13,6 @@ summary: Nine listening sessions of the soundscape Breath, from first feelings t
 lang: en
 origin: project-files
 reviewNote: "Added from the listening-session slides in the project files (originally in Dutch). The text below is an English translation of those slides. The date is the day the slides were added to the project files: please confirm the real dates of the sessions."
-cover:
-  src: ../../assets/media/listening-to-breath/listening-2-sound-types.jpg
-  alt: Slide "2nd listening session – types of sounds" with a table of sound elements, their character and possible visualisations.
 gallery:
   - src: ../../assets/media/listening-to-breath/listening-1-feeling.jpg
     alt: Slide of the first listening session, "Feeling and discovering", with a bullet list and a conclusion.
