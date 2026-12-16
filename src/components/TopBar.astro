@@ -54,10 +54,11 @@ const path = Astro.url.pathname;
   .topbar__inner {
     max-width: var(--max); margin: 0 auto;
     padding: 14px var(--pad);
-    display: flex; align-items: center; gap: 24px;
+    /* Brand left, page links in the middle, meta right. */
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px;
   }
   .topbar__brand { text-decoration: none; font-weight: 600; white-space: nowrap; }
-  .topbar__nav { margin-left: auto; }
+  .topbar__nav { justify-self: center; }
   .topbar__nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
   .topbar__nav a { text-decoration: none; position: relative; }
   .topbar__nav a::after {
@@ -67,11 +68,13 @@ const path = Astro.url.pathname;
   }
   .topbar__nav a:hover::after, .topbar__nav a[aria-current='page']::after { transform: scaleX(1); }
   .topbar__nav a[aria-current='page'] { color: var(--accent-text); }
-  .topbar__meta { color: var(--muted); white-space: nowrap; }
+  .topbar__meta { color: var(--muted); white-space: nowrap; justify-self: end; }
   .topbar__toggle { display: none; }
 
   @media (max-width: 1180px) { .topbar__meta { display: none; } }
   @media (max-width: 860px) {
+    .topbar__inner { display: flex; position: relative; }
+    .topbar__nav { justify-self: auto; }
     .topbar__toggle {
       display: inline-flex; margin-left: auto;
       background: none; border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer;
