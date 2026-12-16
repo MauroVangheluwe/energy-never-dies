@@ -1,9 +1,13 @@
 ---
+/**
+ * About the project: a standalone introduction to Energy Never Dies as it was realised
+ * at Transfo Intiem on 12 December 2026.
+ * Only verified information goes on this page. Missing facts are reported, not filled in.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import { site, people } from '../config/site';
-import { pillars } from '../config/taxonomy';
 import { href } from '../lib/url';
 
 /** How each requirement of the school briefing is covered on this website. */
@@ -14,74 +18,197 @@ const requirements = [
   { req: 'Team roles: who does what?', where: [['Roles, below', '#roles']] },
   { req: 'Make it easy to filter on UX, Dev, Design (and other) topics', where: [['Journal filters', 'journal/']] },
 ];
+
+const layers = [
+  {
+    n: '01',
+    action: 'Listen and see',
+    title: 'Sound becomes visible',
+    text: 'The projections are not a pre-recorded video that plays along with the music. They are generated live and follow what Breath does at that moment: how loud it is, its rhythm, how dense it gets and how it is built up. As the soundscape moves between rest, tension and release, the image changes with it.',
+  },
+  {
+    n: '02',
+    action: 'Touch and influence',
+    title: 'Physical interaction',
+    text: 'A plasma ball stands on its own pillar in the space. When you touch it, you add an extra layer of visual energy to the projections. A plasma ball already looks and behaves like energy, so it explains itself: you see the light follow your hand and want to try it. You do not need to understand an interface to take part.',
+  },
+  {
+    n: '03',
+    action: 'Draw and contribute',
+    title: 'Mobile interaction',
+    text: 'Visitors can scan a QR code with their own phone and draw, and so contribute to the installation. There is no app to install and no extra controller in the space: the phone people already have in their pocket is the tool.',
+  },
+];
+
+const roles = [
+  {
+    n: '01',
+    title: 'Experience Design',
+    text: 'Research into the location, the target audience and the soundscape. I designed the installation so that anyone can walk in without prior knowledge, enjoy it without having to take part, and discover the interactions at their own pace. Short signage with QR codes makes the interactions visible. The plasma ball stands at about one metre, so children, visitors of different heights and wheelchair users can reach it. During the event I evaluated the experience by observing how visitors behaved.',
+  },
+  {
+    n: '02',
+    title: 'Visual Design',
+    text: 'The visual direction of the installation. I chose the visual references, defined the colour palette, described the movements and animation behaviour, and decided how the sound and the visitor interactions influence the image. I then reviewed and adjusted the parameters in several rounds until the visuals matched the soundscape.',
+  },
+  {
+    n: '03',
+    title: 'Development',
+    text: 'Real-time audio analysis, generative visuals, the mapping from sound to image, webcam detection of the plasma ball, the mobile drawing interaction, the communication between these parts, the output to two projectors, and performance and reliability during a five-hour event. I worked iteratively, with a series of 17 tests and versions V1 to V3, followed by tests on site. AI was part of my workflow: I used it to explore solutions, write code and debug. I defined the functionality, made the design decisions, judged the results and tested everything myself.',
+  },
+  {
+    n: '04',
+    title: 'Installation & operation',
+    text: 'Building the physical elements, setting up the installation in the passage under the water tower, testing the spatial set-up on site and running the installation during the event.',
+  },
+];
+
+const observed = [
+  'whether visitors noticed the interactions',
+  'whether they approached the plasma ball and understood how to use it',
+  'whether they scanned the QR code and drew on their phone',
+  'how they moved through and experienced the space',
+];
 ---
-<BaseLayout title="About the project" description="About Energy Never Dies: the briefing, the client Transfo Intiem, the concept and my responsibilities as an individual student.">
+<BaseLayout title="About the project" description="Energy Never Dies: an immersive, interactive audiovisual installation by Mauro Vangheluwe, realised at Transfo Intiem in Zwevegem on 12 December 2026.">
   <div class="container page">
     <PageHeader accent="About" label={`${site.education} · ${site.academicYear}`} title={'About the\nproject'}>
-      <p>Energy Never Dies is an immersive audiovisual installation that brings energy back into the industrial environment of Transfo in Zwevegem, through sound, light, movement and projection. It is my Bachelor’s thesis project for the Transfo Intiem event on 12 December 2026.</p>
+      <p>Energy Never Dies is an immersive, interactive audiovisual installation that I made for Transfo Intiem in Zwevegem, where it was shown on 12 December 2026. Projections react live to the soundscape <em>Breath</em> by Bart Noels, and visitors add their own energy by touching a plasma ball or drawing on their phone. It is my individual Bachelor’s thesis at DEVINE, Howest.</p>
     </PageHeader>
 
-    <div class="cols">
+    <dl class="facts mono" data-reveal>
+      <div><dt>Student</dt><dd>{site.student}</dd></div>
+      <div><dt>Client</dt><dd>{site.client}</dd></div>
+      <div><dt>Coach</dt><dd>{site.coach}</dd></div>
+      <div><dt>Soundscape</dt><dd><em>Breath</em> by Bart Noels</dd></div>
+      <div><dt>Location</dt><dd>Passage under the water tower, Transfo</dd></div>
+      <div><dt>Event</dt><dd>12 December 2026, 17:00–22:00</dd></div>
+    </dl>
+
+    <nav class="toc mono" aria-label="On this page">
+      <a href="#concept-title">Concept</a>
+      <a href="#experience-title">Visitor experience</a>
+      <a href="#visual-title">Visual direction</a>
+      <a href="#installation-title">The installation</a>
+      <a href="#event-title">Event &amp; evaluation</a>
+      <a href="#roles">Roles</a>
+      <a href="#req-title">School requirements</a>
+    </nav>
+
+    <div class="cols section">
       <section aria-labelledby="client-title">
         <SectionTitle title="Client" id="client-title" />
         <div class="prose">
-          <p><strong>Transfo Intiem, Zwevegem.</strong> Transfo is a former industrial site in Zwevegem. The event Transfo Intiem takes place on 12 December 2026, from 17:00 to 22:00. This year’s theme is <em>Breath</em>.</p>
-          <p>My client contacts are Simon Vanwynghene and Dieter Declercq. The soundscape <em>Breath</em> is produced by Bart Noels.</p>
-          <p>During the location visit, Transfo expected 1,500 to 3,000 visitors, mostly families and groups of friends of different ages (<a href={href('meetings/visit-on-site-2026-11-12/')}>site visit notes</a>).</p>
+          <p><strong>Transfo Intiem, Zwevegem.</strong> Transfo is a former industrial site in Zwevegem, a place where energy used to be generated and transformed. Transfo Intiem is its evening event; the 2026 edition took place on 12 December from 17:00 to 22:00, with <em>Breath</em> as its theme.</p>
+          <p>My client contacts were Simon Vanwynghene and Dieter Declercq. The soundscape <em>Breath</em> was produced by Bart Noels.</p>
+          <p>The audience is broad: families with children, adults and groups of friends of different ages. During the site visit, the client estimated <strong>1,500 to 3,000 visitors for the whole event</strong> (<a href={href('meetings/visit-on-site-2026-11-12/')}>site visit notes</a>). That is an expectation for Transfo Intiem as a whole, not the number of people who visited my installation. I do not have a documented count of visitors to the installation.</p>
         </div>
       </section>
       <section aria-labelledby="brief-title">
         <SectionTitle title="The brief" id="brief-title" />
         <div class="prose">
-          <p>I chose the Transfo Intiem <em>Soundscape</em> project on 29 October 2026. The goal of the brief is an audiovisual experience where sound and visuals work together to create an immersive atmosphere.</p>
-          <p>Because I work alone, my coach Koen De Weggheleire and I agreed to keep the main idea of the brief but make the installation smaller and realistic for one person (<a href={href('journal/choosing-the-client/')}>Choosing the client</a>, <a href={href('journal/understanding-the-brief/')}>Understanding the brief</a>).</p>
+          <p>I chose the Transfo Intiem <em>Soundscape</em> project on 29 October 2026. The assignment was an audiovisual experience in which sound and visuals work together to create an immersive atmosphere.</p>
+          <p>Because I worked alone, my coach Koen De Weggheleire and I agreed to keep the ambition of the brief, but to make the installation smaller and realistic for one person (<a href={href('journal/choosing-the-client/')}>Choosing the client</a>, <a href={href('journal/understanding-the-brief/')}>Understanding the brief</a>).</p>
+          <p>The brief asked for sound and image. The final installation kept <em>Breath</em> at its centre and added two ways for visitors to take part, so the audience does not only watch but also contributes.</p>
         </div>
       </section>
     </div>
 
     <section class="section" aria-labelledby="concept-title">
-      <SectionTitle title="Concept" id="concept-title" meta="As documented so far" />
-      <div class="prose">
-        <p>The concept grew out of the location visit and the soundscape. After the visit, my first idea was to <strong>let the old factory come back to life</strong>, as if the machines start working again, with sound, light and projection reacting to the soundscape.</p>
-        <p>Listening to <em>Breath</em> many times showed that its energy is not just volume: it alternates between rest, build-up and release. In my notes I described it as “energy that constantly changes form, but never completely disappears” (<a href={href('journal/listening-to-breath/')}>Listening to Breath</a>).</p>
-        <p>The current technical research looks at a plasma ball that visitors can touch as a second source of energy next to the soundscape, and at projection on two projectors. These choices are still being tested.</p>
+      <SectionTitle title="Concept" id="concept-title" />
+      <div class="prose prose--wide">
+        <p><strong>Energy does not disappear. It changes form.</strong> That idea is the core of the installation and the reason for its title.</p>
+        <p>It started at the location. During my first visit I was drawn to Transfo’s industrial past as a place where energy was generated and transformed. My first idea was to bring that environment back to life, almost as if the machines were running again (<a href={href('journal/the-first-pitch/')}>The first pitch</a>, <a href={href('journal/planning-a-location-visit/')}>Planning a location visit</a>).</p>
+        <p>Listening to <em>Breath</em> over and over changed that direction. The soundscape keeps moving between rest, tension, build-up and release. In my notes I described it as “energy that constantly changes form, but never completely disappears” (<a href={href('journal/listening-to-breath/')}>Listening to Breath</a>). So instead of rebuilding machines, I wanted to make energy itself visible.</p>
+        <p>In the final installation, <em>Breath</em> is the driving force. It drives the projections from start to finish. Visitors do not replace the soundscape or its visuals; they add layers on top of it, with their hands and with their phones. Sound, projection, light and interaction work as one system: the industrial space is the setting, the soundscape is the source, and the visitors are part of the energy that moves through it.</p>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="roles-title">
-      <SectionTitle title="Roles & responsibilities" id="roles-title" meta={site.team} />
-      <p class="lead">I am the only student on this project, so I am responsible for all three pillars, the technical installation and its operation during the event.</p>
-      <ul class="roles">
-        {pillars.map((p) => (
+    <section class="section" aria-labelledby="experience-title">
+      <SectionTitle title="The visitor experience" id="experience-title" meta="Three layers" />
+      <p class="lead">You can simply stand in the space and watch. If you want to, there are two ways to take part.</p>
+      <ol class="layers">
+        {layers.map((l) => (
           <li data-reveal>
-            <span class="roles__n">{p.number}</span>
-            <span><strong>{p.label}</strong><span class="muted">{p.description}</span></span>
-            <span class="mono small">Mauro Vangheluwe</span>
+            <span class="layers__n">{l.n}</span>
+            <span class="layers__action mono">{l.action}</span>
+            <h3 class="layers__title">{l.title}</h3>
+            <p>{l.text}</p>
           </li>
         ))}
-        <li data-reveal>
-          <span class="roles__n">04</span>
-          <span><strong>Installation &amp; operation</strong><span class="muted">Equipment, mounting, safety, set-up in the week before the event and solving technical problems on the evening itself (site visit, 12 November).</span></span>
-          <span class="mono small">Mauro Vangheluwe</span>
-        </li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="visual-title">
+      <SectionTitle title="Visual direction" id="visual-title" />
+      <div class="prose prose--wide">
+        <p>The visuals are abstract and generative. They do not show machines or the factory; they show energy moving and transforming, because that is what the soundscape does. An earlier direction with literal industrial imagery was dropped for this reason.</p>
+        <p>Every visual layer follows <em>Breath</em>: its loudness, rhythm, density and form. Because the image is generated live from the sound, the atmosphere changes along with the composition, and sound and image feel like one thing instead of two separate parts. The visitor interactions are added as extra layers on top of the image that <em>Breath</em> drives; they add to it instead of replacing it.</p>
+        <p>I directed the visual development myself: references, colour palette, movement, and how sound and interaction influence the image. I refined the result in several rounds of reviewing and adjusting parameters.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="installation-title">
+      <SectionTitle title="The final installation" id="installation-title" meta="Transfo Intiem, 12 December 2026" />
+      <div class="install">
+        <div class="prose">
+          <h3>The space</h3>
+          <p>The installation was built in the passage under Transfo’s water tower. On 2 December I measured it at about 5.5 m wide, 5 m deep and 3.5 m high, with an entrance of 2.4 × 2 m.</p>
+          <p>I did not want to hide the industrial architecture; it is part of the experience. The final set-up came out of testing on site, taking into account the space, projection distances, places to mount equipment, the light conditions and how visitors move through the passage. I tested rear projection and translucent materials to get the spatial effect I wanted.</p>
+          <h3>Projection</h3>
+          <p>Two projectors project on two projection surfaces, arranged to create an immersive environment in the passage.</p>
+          <h3>Plasma ball</h3>
+          <p>The plasma ball stands on its own pillar. A webcam watches it, and a computer-based visual detection system recognises when someone touches it. That touch is sent to the visuals as an extra layer.</p>
+          <h3>Mobile drawing</h3>
+          <p>A QR code in the space opens a mobile web page on the visitor’s own phone, where they can draw and contribute to the installation.</p>
+          <h3>Construction and signage</h3>
+          <p>I built three dark wooden pillars of about one metre high: two for the projectors and one for the plasma ball. They make the equipment part of the look of the installation instead of loose audiovisual gear on stands. A large instruction board and separate QR signs explain the interactions in a few words.</p>
+        </div>
+        <aside class="spec mono" aria-label="Key facts">
+          <dl>
+            <div><dt>Space</dt><dd>± 5.5 × 5 × 3.5 m</dd></div>
+            <div><dt>Entrance</dt><dd>2.4 × 2 m</dd></div>
+            <div><dt>Projection</dt><dd>2 projectors, 2 surfaces</dd></div>
+            <div><dt>Touch</dt><dd>Plasma ball + webcam detection</dd></div>
+            <div><dt>Mobile</dt><dd>QR code → drawing in the browser</dd></div>
+            <div><dt>Built</dt><dd>3 wooden pillars (± 1 m), instruction board, QR signs</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="event-title">
+      <SectionTitle title="Event & evaluation" id="event-title" />
+      <div class="prose prose--wide">
+        <p>The installation was realised for Transfo Intiem on 12 December 2026. The event was the chance to evaluate it in the real space, with real visitors.</p>
+        <p>I chose to observe behaviour rather than rely only on questionnaires. The evaluation focused on:</p>
+        <ul>{observed.map((o) => <li>{o}</li>)}</ul>
+        <p>The findings will be published in the <a href={href('journal/')}>journal</a> once I have worked through my observations. I only report what I can back up with notes, recordings or data.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="roles-title" id="roles">
+      <SectionTitle title="Roles & responsibilities" id="roles-title" meta={site.team} />
+      <p class="lead">I was the only student on this project, so I was responsible for all three DEVINE pillars, the installation and running it during the event. I did this with the support of the people below.</p>
+      <ul class="roles">
+        {roles.map((r) => (
+          <li data-reveal>
+            <span class="roles__n">{r.n}</span>
+            <span><strong>{r.title}</strong><span class="muted">{r.text}</span></span>
+          </li>
+        ))}
       </ul>
       <h3 class="mono small people-title">People</h3>
       <table class="table people">
         <thead><tr><th>Person</th><th>Role</th></tr></thead>
         <tbody>{people.map((p) => <tr><td><strong>{p.name}</strong></td><td>{p.role}</td></tr>)}</tbody>
       </table>
-    </section>
-
-    <section class="section" aria-labelledby="final-title">
-      <SectionTitle title="The final installation" id="final-title" />
-      <div class="prose">
-        <p>Set-up is planned from 7 to 12 December, the event is on 12 December and the jury on 17 December. The final installation will be documented here after the event. Until then, the <a href={href('journal/')}>journal</a> shows the work in progress.</p>
-      </div>
+      <p class="mono small more"><a href={href('meetings/')}>All meetings and feedback sessions →</a></p>
     </section>
 
     <section class="section" aria-labelledby="req-title">
       <SectionTitle title="School requirements" id="req-title" meta="From the official briefing" />
-      <p class="lead">The briefing of the Bachelor’s thesis asks for a process blog. This is where each requirement can be found.</p>
+      <p class="lead">The Bachelor’s thesis briefing asks for a process blog. This is where each requirement can be found.</p>
       <ul class="reqs">
         {requirements.map((r) => (
           <li data-reveal>
@@ -95,23 +222,60 @@ const requirements = [
 </BaseLayout>
 
 <style>
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gap) * 2); }
-  .cols .prose { margin-top: 18px; }
-  .section .prose { margin-top: 18px; }
+  .facts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap);
+    margin: 0; font-size: var(--text-sm); border-top: 1px solid var(--ink);
+  }
+  .facts div { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; font-size: var(--text-sm); }
+  .toc a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .toc a:hover { border-color: var(--accent); color: var(--accent-text); }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--gap) * 2); }
+  .cols .prose, .section .prose { margin-top: 18px; }
+  .prose--wide { max-width: var(--read); }
+
+  .layers { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .layers li { border-top: 2px solid var(--ink); padding-top: 16px; display: grid; align-content: start; gap: 8px; }
+  .layers__n { font-stretch: 125%; font-weight: 900; font-size: 48px; line-height: 1; color: var(--accent); }
+  .layers__action { font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; }
+  .layers__title { font-stretch: 115%; font-weight: 800; font-size: var(--text-lg); text-transform: uppercase; line-height: 1.1; margin: 0; }
+  .layers p { margin: 0; font-size: var(--text-md); }
+
+  .install { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: calc(var(--gap) * 2); align-items: start; }
+  .install .prose h3 { font-family: var(--mono); font-size: var(--text-sm); font-weight: 600; text-transform: uppercase; margin-top: 1.6em; }
+  .install .prose h3:first-child { margin-top: 0; }
+  .spec { position: sticky; top: 84px; margin-top: 18px; font-size: var(--text-sm); border-top: 2px solid var(--ink); }
+  .spec dl { margin: 0; }
+  .spec dl > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .spec dt { color: var(--muted); font-size: var(--text-xs); margin-bottom: 4px; }
+  .spec dd { margin: 0; }
+
   .roles { list-style: none; padding: 0; margin: 24px 0 0; }
-  .roles li { display: grid; grid-template-columns: 90px 1fr 200px; gap: var(--gap); align-items: center; padding: 18px 0; border-bottom: 1px solid var(--ink); }
+  .roles li { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: var(--gap); align-items: start; padding: 20px 0; border-bottom: 1px solid var(--ink); }
   .roles__n { font-stretch: 125%; font-weight: 900; font-size: 48px; line-height: 1; color: var(--accent); }
-  .roles strong { display: block; text-transform: uppercase; font-weight: 800; font-size: var(--text-lg); }
-  .roles .muted { display: block; font-size: var(--text-md); }
+  .roles strong { display: block; text-transform: uppercase; font-weight: 800; font-size: var(--text-lg); margin-bottom: 6px; }
+  .roles .muted { display: block; font-size: var(--text-md); max-width: var(--read); }
   .people-title { margin: 40px 0 8px; font-weight: 500; color: var(--muted); }
   .people { max-width: 860px; }
+  .more { margin-top: 12px; }
   .reqs { list-style: none; padding: 0; margin: 20px 0 0; }
-  .reqs li { display: grid; grid-template-columns: 1fr 280px; gap: var(--gap); padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .reqs li { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--gap); padding: 14px 0; border-bottom: 1px solid var(--line); }
   .reqs__links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-  @media (max-width: 900px) {
-    .cols { grid-template-columns: 1fr; }
-    .roles li { grid-template-columns: 60px 1fr; }
-    .roles li > :last-child { grid-column: 2; }
-    .reqs li { grid-template-columns: 1fr; gap: 6px; }
+
+  @media (max-width: 1000px) {
+    .layers { grid-template-columns: minmax(0, 1fr); }
+    .install { grid-template-columns: minmax(0, 1fr); }
+    .spec { position: static; }
   }
+  @media (max-width: 900px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .roles li { grid-template-columns: 60px minmax(0, 1fr); }
+    .roles__n { font-size: 36px; }
+    .reqs li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  }
+  @media (max-width: 560px) { .facts { grid-template-columns: minmax(0, 1fr); } }
 </style>

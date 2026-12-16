@@ -31,9 +31,10 @@ export const nav = [
 
 /** People involved, involved in the project. */
 export const people = [
-  { name: 'Mauro Vangheluwe', role: 'Student — responsible for UX research, visual design and development' },
+  { name: 'Mauro Vangheluwe', role: 'Student — experience design, visual design, development, installation and operation' },
   { name: 'Transfo Zwevegem', role: 'Project partner' },
   { name: 'Simon Vanwynghene & Dieter Declercq', role: 'Client contacts' },
-  { name: 'Bart Noels', role: 'Soundscape production (Breath)' },
+  { name: 'Bart Noels', role: 'Soundscape Breath' },
   { name: 'Koen De Weggheleire', role: 'Howest coach' },
+  { name: 'Howest experts', role: 'Feedback during the expert desks on UX, design and development' },
 ];
