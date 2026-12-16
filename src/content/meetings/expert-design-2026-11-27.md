@@ -3,7 +3,7 @@ title: Expert Design
 date: 2026-11-27
 type: Expert
 participants: []
-status: Not started
+status: Done
 pillars:
   - visual-design
 lang: en

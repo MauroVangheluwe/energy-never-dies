@@ -1,0 +1,47 @@
+---
+/**
+ * Three big pillar buttons. On the journal they filter the list (as buttons),
+ * elsewhere they link to the journal filtered by that pillar.
+ */
+import { pillars } from '../config/taxonomy';
+import { href } from '../lib/url';
+interface Props { counts: Record<string, number>; mode?: 'filter' | 'link'; label?: string }
+const { counts, mode = 'link', label = 'Filter by pillar' } = Astro.props;
+---
+<section class="pillars" aria-label={label}>
+  <p class="pillars__label mono">{label}</p>
+  <div class="pillars__grid">
+    {pillars.map((p) => {
+      const inner = (
+        <>
+          <span class="pillar-btn__number">{p.number}</span>
+          <span class="pillar-btn__title">{p.label}</span>
+          <span class="pillar-btn__meta mono">{counts[p.id] ?? 0} posts</span>
+        </>
+      );
+      return mode === 'filter'
+        ? <button type="button" class="pillar-btn" aria-pressed="false" data-pillar-btn={p.id} style={`--c: var(--pillar-${p.id})`}>{inner}</button>
+        : <a class="pillar-btn" href={href(`journal/?pillar=${p.id}`)} style={`--c: var(--pillar-${p.id})`}>{inner}</a>;
+    })}
+  </div>
+</section>
+
+<style>
+  .pillars { margin: 0 0 32px; }
+  .pillars__label { font-size: var(--text-sm); color: var(--muted); margin: 0 0 10px; }
+  .pillars__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .pillar-btn {
+    display: grid; gap: 6px; text-align: left; padding: 20px; cursor: pointer; text-decoration: none;
+    background: #fff; color: var(--ink); border: 1px solid var(--ink); border-top: 6px solid var(--c);
+    font: inherit; transition: background var(--fast) ease, color var(--fast) ease, transform var(--fast) ease;
+  }
+  .pillar-btn:hover { transform: translateY(-2px); color: var(--ink); }
+  .pillar-btn[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  .pillar-btn__number { font-stretch: 125%; font-weight: 900; font-size: clamp(32px, 3.4vw, 48px); line-height: 1; color: var(--c); }
+  .pillar-btn__title { font-stretch: 115%; font-weight: 800; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.05; text-transform: uppercase; }
+  .pillar-btn__meta { font-size: var(--text-xs); opacity: 0.75; }
+  @media (max-width: 720px) {
+    .pillars__grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .pillar-btn { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; }
+  }
+</style>

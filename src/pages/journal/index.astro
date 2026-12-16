@@ -3,14 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import PostRow from '../../components/PostRow.astro';
 import FilterBar from '../../components/FilterBar.astro';
+import PillarButtons from '../../components/PillarButtons.astro';
 import { getPosts, postNumbers, themeOptions } from '../../lib/content';
 import { pillars, postStatuses } from '../../config/taxonomy';
 import { monthKey, monthLabel } from '../../lib/dates';
 
-const pillarCount = (id: string) => posts.filter((x) => x.data.pillars.includes(id as never)).length;
-
 const posts = await getPosts();
 const numbers = postNumbers(posts);
+const pillarCounts = Object.fromEntries(pillars.map((p) => [p.id, posts.filter((x) => x.data.pillars.includes(p.id)).length]));
 const count = (fn: (p: (typeof posts)[number]) => boolean) => posts.filter(fn).length;
 
 const months = [...new Set(posts.map((p) => monthKey(p.data.date)))].sort();
@@ -28,18 +28,7 @@ const groups = [
     <PageHeader accent="Journal" label={`${posts.length} posts`} title={'Process\njournal'}>
       <p>Research, design, development and the decisions behind them. Filter by pillar, theme, status or month, or search in titles and summaries.</p>
     </PageHeader>
-    <section class="pillars" aria-label="Filter by pillar">
-      <p class="pillars__label mono">Filter by pillar</p>
-      <div class="pillars__grid">
-        {pillars.map((p) => (
-          <button type="button" class="pillar-btn" aria-pressed="false" data-pillar-btn={p.id} style={`--c: var(--pillar-${p.id})`}>
-            <span class="pillar-btn__number">{p.number}</span>
-            <span class="pillar-btn__title">{p.label}</span>
-            <span class="pillar-btn__meta mono">{pillarCount(p.id)} posts</span>
-          </button>
-        ))}
-      </div>
-    </section>
+    <PillarButtons counts={pillarCounts} mode="filter" />
 
     <FilterBar target="journal-list" groups={groups} total={posts.length} noun="posts" searchLabel="Search the journal" />
     <div class="order" role="group" aria-label="Order">
@@ -96,21 +85,4 @@ const groups = [
   .list { padding: 0; margin: 0; }
   .order { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
   .order .mono { margin-right: 6px; }
-  .pillars { margin: 0 0 32px; }
-  .pillars__label { font-size: var(--text-sm); color: var(--muted); margin: 0 0 10px; }
-  .pillars__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-  .pillar-btn {
-    display: grid; gap: 6px; text-align: left; padding: 20px; cursor: pointer;
-    background: #fff; color: var(--ink); border: 1px solid var(--ink); border-top: 6px solid var(--c);
-    font: inherit; transition: background var(--fast) ease, color var(--fast) ease, transform var(--fast) ease;
-  }
-  .pillar-btn:hover { transform: translateY(-2px); }
-  .pillar-btn[aria-pressed='true'] { background: var(--ink); color: #fff; }
-  .pillar-btn__number { font-stretch: 125%; font-weight: 900; font-size: clamp(32px, 3.4vw, 48px); line-height: 1; color: var(--c); }
-  .pillar-btn__title { font-stretch: 115%; font-weight: 800; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.05; text-transform: uppercase; }
-  .pillar-btn__meta { font-size: var(--text-xs); opacity: 0.75; }
-  @media (max-width: 720px) {
-    .pillars__grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .pillar-btn { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; }
-  }
 </style>

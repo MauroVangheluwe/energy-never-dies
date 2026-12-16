@@ -3,7 +3,7 @@ title: Expert DEV
 date: 2026-11-27
 type: Expert
 participants: []
-status: Not started
+status: Done
 pillars:
   - development
 lang: nl

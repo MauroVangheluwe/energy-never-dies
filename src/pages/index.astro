@@ -4,19 +4,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import PostRow from '../components/PostRow.astro';
-import EventRow from '../components/EventRow.astro';
+import PillarButtons from '../components/PillarButtons.astro';
 import { site } from '../config/site';
 import { pillars } from '../config/taxonomy';
 import { href } from '../lib/url';
-import { getPosts, getAgenda, postNumbers } from '../lib/content';
+import { getPosts, postNumbers } from '../lib/content';
 import { formatDate } from '../lib/dates';
 import heroImage from '../assets/media/visit-on-site/interior-wide.jpg';
 
 const posts = await getPosts();
 const numbers = postNumbers(posts);
-const agenda = await getAgenda();
-// The "next up" list only shows milestones; the browser hides the ones that are past (time-state.ts).
-const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert Desk'].includes(a.data.type));
+const pillarCounts = Object.fromEntries(pillars.map((p) => [p.id, posts.filter((x) => x.data.pillars.includes(p.id)).length]));
 ---
 <BaseLayout>
   <div class="container page">
@@ -36,17 +34,6 @@ const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert
       <figcaption class="mono small">The location at Transfo, site visit of 12 November 2026.</figcaption>
     </figure>
 
-    <section class="section" aria-labelledby="now-title">
-      <SectionTitle title="Next up" id="now-title" />
-      <ul class="now__list" data-upcoming-list data-limit="3">
-        {milestones.map((item) => <EventRow item={item} compact />)}
-      </ul>
-      <p class="empty" data-upcoming-empty hidden>No upcoming items in the agenda.</p>
-      <div class="progress" data-progress-from={site.start} data-progress-to={site.jury.date}>
-        <div class="progress__bar"><span></span></div>
-        <p class="progress__text mono"><strong data-progress-text>—</strong> of the time between the project choice (27 Oct) and the jury (17 Dec) has passed.</p>
-      </div>
-    </section>
 
     <section class="section" aria-labelledby="latest-title">
       <SectionTitle title="Latest from the journal" id="latest-title">
@@ -59,17 +46,7 @@ const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert
 
     <section class="section" aria-labelledby="pillars-title">
       <SectionTitle title="Three pillars" id="pillars-title" />
-      <ol class="pillar-list">
-        {pillars.map((p) => (
-          <li data-reveal>
-            <a href={href(`journal/?pillar=${p.id}`)} class="pillar-row">
-              <span class="pillar-row__number">{p.number}</span>
-              <span class="pillar-row__title">{p.label}</span>
-              <span class="pillar-row__arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <div class="pillar-block"><PillarButtons counts={pillarCounts} label="Read the journal by pillar" /></div>
     </section>
   </div>
 </BaseLayout>
@@ -98,6 +75,7 @@ const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert
 
   .post-list { padding: 0; margin: 0; }
 
+  .pillar-block { margin-top: 18px; }
   .pillar-list { list-style: none; padding: 0; margin: 0; }
   .pillar-row {
     display: grid; grid-template-columns: 110px minmax(0, 1fr) 40px; gap: var(--gap);
