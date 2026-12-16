@@ -8,12 +8,11 @@ import { href } from '../lib/url';
 
 /** How each requirement of the school briefing is covered on this website. */
 const requirements = [
-  { req: 'Documentation (textual and visual) of research for each pillar: UX research, design and development', where: [['Pillars', 'pillars/'], ['Journal', 'journal/']] },
-  { req: 'Process of the result', where: [['Journal', 'journal/'], ['Test lab', 'lab/']] },
+  { req: 'Documentation (textual and visual) of research for each pillar: UX research, design and development', where: [['Journal, filter by pillar', 'journal/']] },
+  { req: 'Process of the result', where: [['Journal', 'journal/']] },
   { req: 'Reports of feedback with the customer and/or expert talks', where: [['Meetings & feedback', 'meetings/']] },
   { req: 'Team roles: who does what?', where: [['Roles, below', '#roles']] },
-  { req: 'Detailed planning', where: [['Planning', 'planning/']] },
-  { req: 'Make it easy to filter on UX, Dev, Design (and other) topics', where: [['Journal filters', 'journal/'], ['Pillars', 'pillars/']] },
+  { req: 'Make it easy to filter on UX, Dev, Design (and other) topics', where: [['Journal filters', 'journal/']] },
 ];
 ---
 <BaseLayout title="About the project" description="About Energy Never Dies: the briefing, the client Transfo Intiem, the concept and my responsibilities as an individual student.">
@@ -45,7 +44,7 @@ const requirements = [
       <div class="prose">
         <p>The concept grew out of the location visit and the soundscape. After the visit, my first idea was to <strong>let the old factory come back to life</strong>, as if the machines start working again, with sound, light and projection reacting to the soundscape.</p>
         <p>Listening to <em>Breath</em> many times showed that its energy is not just volume: it alternates between rest, build-up and release. In my notes I described it as “energy that constantly changes form, but never completely disappears” (<a href={href('journal/listening-to-breath/')}>Listening to Breath</a>).</p>
-        <p>The current technical research looks at a plasma ball that visitors can touch as a second source of energy next to the soundscape, and at projection on two projectors. These choices are still being tested in the <a href={href('lab/')}>test lab</a>.</p>
+        <p>The current technical research looks at a plasma ball that visitors can touch as a second source of energy next to the soundscape, and at projection on two projectors. These choices are still being tested.</p>
       </div>
     </section>
 
@@ -76,7 +75,7 @@ const requirements = [
     <section class="section" aria-labelledby="final-title">
       <SectionTitle title="The final installation" id="final-title" />
       <div class="prose">
-        <p>Set-up is planned from 7 to 12 December, the event is on 12 December and the jury on 17 December. The final installation will be documented here after the event. Until then, the <a href={href('journal/')}>journal</a> and the <a href={href('lab/')}>lab</a> show the work in progress.</p>
+        <p>Set-up is planned from 7 to 12 December, the event is on 12 December and the jury on 17 December. The final installation will be documented here after the event. Until then, the <a href={href('journal/')}>journal</a> shows the work in progress.</p>
       </div>
     </section>
 

@@ -25,10 +25,7 @@ export const site = {
 /** Main navigation. `href` is relative to the base path. */
 export const nav = [
   { href: 'journal/', label: 'Journal' },
-  { href: 'pillars/', label: 'Pillars' },
   { href: 'meetings/', label: 'Meetings' },
-  { href: 'planning/', label: 'Planning' },
-  { href: 'lab/', label: 'Test lab' },
   { href: 'about/', label: 'About' },
 ];
 

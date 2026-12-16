@@ -37,9 +37,7 @@ const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert
     </figure>
 
     <section class="section" aria-labelledby="now-title">
-      <SectionTitle title="Next up" id="now-title">
-        <a class="more mono" href={href('planning/')}>Full planning →</a>
-      </SectionTitle>
+      <SectionTitle title="Next up" id="now-title" />
       <ul class="now__list" data-upcoming-list data-limit="3">
         {milestones.map((item) => <EventRow item={item} compact />)}
       </ul>
@@ -64,7 +62,7 @@ const milestones = agenda.filter((a) => ['Deadline', 'Meeting', 'Other', 'Expert
       <ol class="pillar-list">
         {pillars.map((p) => (
           <li data-reveal>
-            <a href={href(`pillars/${p.id}/`)} class="pillar-row">
+            <a href={href(`journal/?pillar=${p.id}`)} class="pillar-row">
               <span class="pillar-row__number">{p.number}</span>
               <span class="pillar-row__title">{p.label}</span>
               <span class="pillar-row__arrow" aria-hidden="true">→</span>

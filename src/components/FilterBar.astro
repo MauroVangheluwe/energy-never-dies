@@ -8,7 +8,7 @@
  * The state is kept in the URL (?pillar=development&theme=Testing) so filtered views can be shared.
  */
 export interface FilterOption { value: string; label: string; count?: number }
-export interface FilterGroup { name: string; label: string; options: FilterOption[]; type?: 'chips' | 'select' }
+export interface FilterGroup { name: string; label: string; options: FilterOption[]; type?: 'chips' | 'select'; /** Keep the logic but hide the chips (the page shows its own buttons). */ hidden?: boolean }
 interface Props { target: string; groups: FilterGroup[]; search?: boolean; searchLabel?: string; total: number; noun?: string }
 const { target, groups, search = true, searchLabel = 'Search', total, noun = 'items' } = Astro.props;
 const visibleGroups = groups.filter((g) => g.options.length > 1);
@@ -30,7 +30,7 @@ const visibleGroups = groups.filter((g) => g.options.length > 1);
         </select>
       </div>
     ) : (
-      <fieldset class="filters__group">
+      <fieldset class="filters__group" hidden={g.hidden}>
         <legend class="filters__label">{g.label}</legend>
         <div class="filters__chips">
           {g.options.map((o) => (

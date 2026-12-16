@@ -6,7 +6,7 @@ const { id, link = false } = Astro.props;
 const p = pillarById(id);
 ---
 {p && (link ? (
-  <a class="pillar" href={href(`pillars/${p.id}/`)} style={`--c: var(--pillar-${p.id})`}><span class="pillar__dot" aria-hidden="true"></span>{p.label}</a>
+  <a class="pillar" href={href(`journal/?pillar=${p.id}`)} style={`--c: var(--pillar-${p.id})`}><span class="pillar__dot" aria-hidden="true"></span>{p.label}</a>
 ) : (
   <span class="pillar" style={`--c: var(--pillar-${p.id})`}><span class="pillar__dot" aria-hidden="true"></span>{p.label}</span>
 ))}

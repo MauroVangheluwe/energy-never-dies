@@ -7,6 +7,8 @@ import { getPosts, postNumbers, themeOptions } from '../../lib/content';
 import { pillars, postStatuses } from '../../config/taxonomy';
 import { monthKey, monthLabel } from '../../lib/dates';
 
+const pillarCount = (id: string) => posts.filter((x) => x.data.pillars.includes(id as never)).length;
+
 const posts = await getPosts();
 const numbers = postNumbers(posts);
 const count = (fn: (p: (typeof posts)[number]) => boolean) => posts.filter(fn).length;
@@ -15,7 +17,7 @@ const months = [...new Set(posts.map((p) => monthKey(p.data.date)))].sort();
 const statuses = postStatuses.filter((s) => s !== 'Draft' && posts.some((p) => p.data.status === s));
 
 const groups = [
-  { name: 'pillar', label: 'Pillar', options: pillars.map((p) => ({ value: p.id, label: p.label, count: count((x) => x.data.pillars.includes(p.id)) })).filter((o) => o.count > 0) },
+  { name: 'pillar', label: 'Pillar', hidden: true, options: pillars.map((p) => ({ value: p.id, label: p.label, count: count((x) => x.data.pillars.includes(p.id)) })).filter((o) => o.count > 0) },
   { name: 'theme', label: 'Theme', options: themeOptions(posts).map((t) => ({ value: t.replace(/\s+/g, '_'), label: t, count: count((x) => x.data.themes.includes(t)) })) },
   { name: 'status', label: 'Status', options: statuses.map((s) => ({ value: s.replace(/\s+/g, '_'), label: s, count: count((x) => x.data.status === s) })) },
   { name: 'month', label: 'Month', type: 'select' as const, options: months.map((m) => ({ value: m, label: monthLabel(m), count: count((x) => monthKey(x.data.date) === m) })) },
@@ -26,6 +28,19 @@ const groups = [
     <PageHeader accent="Journal" label={`${posts.length} posts, newest first`} title={'Process\njournal'}>
       <p>Research, design, development and the decisions behind them. Filter by pillar, theme, status or month, or search in titles and summaries.</p>
     </PageHeader>
+    <section class="pillars" aria-label="Filter by pillar">
+      <p class="pillars__label mono">Filter by pillar</p>
+      <div class="pillars__grid">
+        {pillars.map((p) => (
+          <button type="button" class="pillar-btn" aria-pressed="false" data-pillar-btn={p.id} style={`--c: var(--pillar-${p.id})`}>
+            <span class="pillar-btn__number">{p.number}</span>
+            <span class="pillar-btn__title">{p.label}</span>
+            <span class="pillar-btn__meta mono">{pillarCount(p.id)} posts</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
     <FilterBar target="journal-list" groups={groups} total={posts.length} noun="posts" searchLabel="Search the journal" />
     <ol id="journal-list" class="list">
       {posts.map((p) => <PostRow post={p} number={numbers.get(p.id)} />)}
@@ -34,6 +49,43 @@ const groups = [
   </div>
 </BaseLayout>
 
+<script>
+  // The big pillar buttons drive the (hidden) pillar chips of the filter bar.
+  const chips = () => [...document.querySelectorAll<HTMLButtonElement>('[data-filter-group="pillar"]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-pillar-btn]')];
+  const sync = () => buttons.forEach((b) => {
+    const chip = chips().find((c) => c.dataset.value === b.dataset.pillarBtn);
+    b.setAttribute('aria-pressed', chip?.getAttribute('aria-pressed') ?? 'false');
+  });
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const chip = chips().find((c) => c.dataset.value === b.dataset.pillarBtn);
+    if (!chip) return;
+    // One pillar at a time: switch the others off.
+    chips().forEach((c) => { if (c !== chip && c.getAttribute('aria-pressed') === 'true') c.click(); });
+    chip.click();
+    sync();
+  }));
+  document.querySelector('[data-filter-reset]')?.addEventListener('click', () => setTimeout(sync));
+  setTimeout(sync, 50);
+</script>
+
 <style>
   .list { padding: 0; margin: 0; }
+  .pillars { margin: 0 0 32px; }
+  .pillars__label { font-size: var(--text-sm); color: var(--muted); margin: 0 0 10px; }
+  .pillars__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .pillar-btn {
+    display: grid; gap: 6px; text-align: left; padding: 20px; cursor: pointer;
+    background: #fff; color: var(--ink); border: 1px solid var(--ink); border-top: 6px solid var(--c);
+    font: inherit; transition: background var(--fast) ease, color var(--fast) ease, transform var(--fast) ease;
+  }
+  .pillar-btn:hover { transform: translateY(-2px); }
+  .pillar-btn[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  .pillar-btn__number { font-stretch: 125%; font-weight: 900; font-size: clamp(32px, 3.4vw, 48px); line-height: 1; color: var(--c); }
+  .pillar-btn__title { font-stretch: 115%; font-weight: 800; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.05; text-transform: uppercase; }
+  .pillar-btn__meta { font-size: var(--text-xs); opacity: 0.75; }
+  @media (max-width: 720px) {
+    .pillars__grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .pillar-btn { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; }
+  }
 </style>
