@@ -25,7 +25,7 @@ const groups = [
 ---
 <BaseLayout title="Process journal" description="Chronological process journal of the Bachelor's thesis Energy Never Dies: research, concept, prototypes, tests and reflections.">
   <div class="container page">
-    <PageHeader accent="Journal" label={`${posts.length} posts, newest first`} title={'Process\njournal'}>
+    <PageHeader accent="Journal" label={`${posts.length} posts`} title={'Process\njournal'}>
       <p>Research, design, development and the decisions behind them. Filter by pillar, theme, status or month, or search in titles and summaries.</p>
     </PageHeader>
     <section class="pillars" aria-label="Filter by pillar">
@@ -42,6 +42,11 @@ const groups = [
     </section>
 
     <FilterBar target="journal-list" groups={groups} total={posts.length} noun="posts" searchLabel="Search the journal" />
+    <div class="order" role="group" aria-label="Order">
+      <span class="mono small muted">Order</span>
+      <button type="button" class="chip" aria-pressed="true" data-order="newest">Newest first</button>
+      <button type="button" class="chip" aria-pressed="false" data-order="oldest">Oldest first</button>
+    </div>
     <ol id="journal-list" class="list">
       {posts.map((p) => <PostRow post={p} number={numbers.get(p.id)} />)}
     </ol>
@@ -50,6 +55,24 @@ const groups = [
 </BaseLayout>
 
 <script>
+  // Order: always by date (newest first by default). ?order=oldest shows the oldest first.
+  const list = document.getElementById('journal-list')!;
+  const orderButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-order]')];
+  function order(dir: string) {
+    const items = [...list.querySelectorAll<HTMLElement>(':scope > [data-date]')];
+    items.sort((a, b) => {
+      const d = new Date(a.dataset.date!).getTime() - new Date(b.dataset.date!).getTime();
+      return dir === 'oldest' ? d : -d;
+    });
+    list.append(...items);
+    orderButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.order === dir)));
+    const url = new URL(location.href);
+    if (dir === 'oldest') url.searchParams.set('order', 'oldest'); else url.searchParams.delete('order');
+    history.replaceState(null, '', url);
+  }
+  orderButtons.forEach((b) => b.addEventListener('click', () => order(b.dataset.order!)));
+  order(new URLSearchParams(location.search).get('order') === 'oldest' ? 'oldest' : 'newest');
+
   // The big pillar buttons drive the (hidden) pillar chips of the filter bar.
   const chips = () => [...document.querySelectorAll<HTMLButtonElement>('[data-filter-group="pillar"]')];
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-pillar-btn]')];
@@ -71,6 +94,8 @@ const groups = [
 
 <style>
   .list { padding: 0; margin: 0; }
+  .order { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+  .order .mono { margin-right: 6px; }
   .pillars { margin: 0 0 32px; }
   .pillars__label { font-size: var(--text-sm); color: var(--muted); margin: 0 0 10px; }
   .pillars__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
